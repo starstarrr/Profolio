@@ -94,14 +94,16 @@
 .src__file { display: inline-block; padding-block: 0.3rem; color: var(--c-fg); text-decoration: underline; text-decoration-color: var(--c-line); text-underline-offset: 0.25em; overflow-wrap: anywhere; }
 @media (hover: hover) { .src__file:hover { text-decoration-color: var(--c-mark); } }
 .src__code { margin: 0; padding: 0.85rem 0; overflow-x: auto; font-size: var(--t-code); line-height: 1.75; tab-size: 4; }
-.src__code code { display: grid; min-width: max-content; }
-.ln { position: relative; display: grid; grid-template-columns: 3.6em auto; padding-right: 1.25rem; white-space: pre; color: #c7d0db; }
+.src__code code { display: grid; }
+/* Long lines wrap inside the panel with a hanging indent, so no comment is cut off. */
+.ln { position: relative; display: grid; grid-template-columns: 3.6em minmax(0, 1fr); padding-right: 1.25rem; white-space: pre-wrap; overflow-wrap: anywhere; color: #c7d0db; }
+.ln__t, .ln__hl > span:last-child { padding-left: 2ch; text-indent: -2ch; }
 .ln__n { padding-right: 1em; text-align: right; color: #8696ac; user-select: none; }
 .ln.is-mark > .ln__n { color: var(--c-muted); }
 .ln.is-mark .ln__hl .ln__n { color: #3b4859; }
 .ln__hl {
-  position: absolute; inset: 0; display: grid; grid-template-columns: 3.6em auto; padding-right: 1.25rem;
-  background: var(--c-mark); color: var(--c-bg); white-space: pre; pointer-events: none;
+  position: absolute; inset: 0; display: grid; grid-template-columns: 3.6em minmax(0, 1fr); padding-right: 1.25rem;
+  background: var(--c-mark); color: var(--c-bg); white-space: pre-wrap; overflow-wrap: anywhere; pointer-events: none;
 }
 .motion .ln__hl { clip-path: inset(0 100% 0 0); }
 .ln__caret { display: inline-block; width: 0.55em; height: 1.1em; margin-left: 1px; vertical-align: -0.18em; background: var(--c-bg); opacity: 0; }
@@ -151,7 +153,7 @@
   position: absolute; inset: 0; background: var(--c-mark); color: var(--c-bg);
   padding-right: 0.08em; clip-path: inset(0 100% 0 0); transition: clip-path 0.55s cubic-bezier(0.65, 0, 0.35, 1);
 }
-.ref__arrow { font-size: var(--t-m); color: var(--c-muted); transition: translate 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), color 0.3s; }
+.ref__arrow { grid-column: 3; grid-row: 1; justify-self: end; font-size: var(--t-m); color: var(--c-muted); transition: translate 0.4s cubic-bezier(0.165, 0.84, 0.44, 1), color 0.3s; }
 .ref__line { grid-column: 2 / -1; max-width: 38rem; }
 .ref__stack { grid-column: 2 / -1; font-size: var(--t-s); color: var(--c-muted); }
 @media (hover: hover) {

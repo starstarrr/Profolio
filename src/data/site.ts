@@ -486,7 +486,8 @@ export const projects: Project[] = [
 ];
 
 // Home page: the strongest claim from each project, in reading order.
-export const homeClaims = ['bd-c1', 'bd-c4', 'pp-c1', 'pp-c3', 'rl-c1', 'cl-c1'];
+// bd-c1 is already the hero figure, so the reader starts with how the quote is located.
+export const homeClaims = ['bd-c2', 'bd-c4', 'pp-c1', 'pp-c3', 'rl-c1', 'cl-c1'];
 
 export const findClaim = (id: string) => {
   for (const p of projects) {

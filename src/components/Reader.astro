@@ -19,7 +19,7 @@ const paneSources = [...new Set(items.map((i) => i.claim.source))];
       return (
         <li class:list={['claim', { 'is-current': i === 0 }]} id={claim.id} data-claim data-source={claim.source}>
           {showProject && (
-            <span class="claim__from"><a class="textlink" href={`/work/${project.slug}/`}>{project.title}</a>, {fileName(s)}</span>
+            <span class="claim__from"><a class="draw" href={`/work/${project.slug}/`}>{project.title}</a>, {fileName(s)}</span>
           )}
           <p class="claim__text">
             {claim.text}<a class="cite cite--body" href={sourceUrl(s)} rel="noopener" data-cite={claim.source}>[{project.n}]<span class="sr-only"> {fileName(s)} line {s.mark[0]}, source on GitHub</span></a>

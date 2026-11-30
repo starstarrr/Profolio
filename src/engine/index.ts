@@ -84,7 +84,8 @@ export async function enter({ transition = true, scrollTop = true } = {}) {
   cleanup();
   if (scrollTop) resetScroll();
   initPage();
+  // The intro starts under the curtain, so the hero is already set when the band leaves.
+  intro?.play();
   if (transition) await playEnter();
   startScroll();
-  intro?.play();
 }
