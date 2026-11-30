@@ -1,0 +1,105 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Reader from '../../components/Reader.astro';
+import { projects, type Project } from '../../data/site';
+import beagledocsToday from '../../assets/beagledocs-today.png';
+import beagledocsBanner from '../../assets/beagledocs-banner.jpg';
+import petalpalWeb from '../../assets/petalpal-web.webp';
+
+export function getStaticPaths() {
+  return projects.map((p, i) => ({ params: { slug: p.slug }, props: { project: p, next: projects[(i + 1) % projects.length] } }));
+}
+interface Props { project: Project; next: Project }
+const { project: p, next } = Astro.props;
+const images = { 'beagledocs-today': beagledocsToday, 'beagledocs-banner': beagledocsBanner, 'petalpal-web': petalpalWeb };
+const img = p.image ? images[p.image] : null;
+---
+<Base title={`${p.title} case study`} description={p.summary.length > 160 ? p.summary.slice(0, 157).replace(/\s+\S*$/, '') + '.' : p.summary} current="projects">
+  <header class="wrap case-head">
+    <span class="case-head__key">[{p.n}] Project</span>
+    <h1 class="case-head__title display" data-split="chars" data-intro>{p.title}</h1>
+    <p class="case-head__summary" data-split="lines" data-intro data-delay="0.2">{p.summary}</p>
+    <dl class="facts" data-reveal="fade" data-intro data-delay="0.4">
+      <div><dt>Role</dt><dd>{p.role}</dd></div>
+      <div><dt>Year</dt><dd>{p.year}</dd></div>
+      <div><dt>Stack</dt><dd>{p.stack.join(', ')}</dd></div>
+      <div><dt>Links</dt><dd class="facts__links">{p.links.map((l) => <a class="btn btn--small" href={l.href} rel="noopener"><span class="btn__fill" aria-hidden="true"></span>{l.label}</a>)}</dd></div>
+    </dl>
+  </header>
+
+  {img && (
+    <figure class="wrap media" data-reveal="clip">
+      <Image src={img} alt={p.imageAlt ?? ''} widths={img.width > 1200 ? [800, 1400, 2000, 2880] : [img.width]} sizes="(min-width: 92rem) 88rem, 100vw" loading="eager" fetchpriority="high" data-critical />
+      {p.imageCaption && <figcaption>{p.imageCaption}</figcaption>}
+    </figure>
+  )}
+
+  <section class="section" aria-labelledby="problem-title">
+    <div class="wrap section__head section__head--top">
+      <h2 id="problem-title" class="section__title display" data-split="lines">The problem</h2>
+      <div class="prose prose--lead">{p.problem.map((t) => <p>{t}</p>)}</div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="flow-title">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 id="flow-title" class="section__title display" data-split="lines">How it works</h2>
+        <p class="section__lede">The step marked in yellow is where the system checks its own output.</p>
+      </div>
+      <ol class="flow">
+        {p.flow.map((s, i) => (
+          <li class:list={['flow__step', { 'is-verify': s.verifies }]} data-reveal="up" data-delay={String(i * 0.06)}>
+            <span class="flow__label">{s.label}{s.verifies && <span class="flow__tag">checked here</span>}</span>
+            <span class="flow__detail">{s.detail}</span>
+          </li>
+        ))}
+      </ol>
+      <p class="flow-caption">{p.flowCaption}</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="decisions-title">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 id="decisions-title" class="section__title display" data-split="lines">Decisions, with sources</h2>
+        <p class="section__lede">
+          {p.decisionsLede}
+          <span class="only-pointer">The file behind each one opens beside it as you read.</span>
+          <span class="only-touch">Tap “Show the code” under any of them to read the file.</span>
+        </p>
+      </div>
+      <Reader claims={p.claims.map((c) => c.id)} />
+    </div>
+  </section>
+
+  {p.numbers && (
+    <section class="section" aria-labelledby="numbers-title">
+      <div class="wrap section__head section__head--top">
+        <h2 id="numbers-title" class="section__title display" data-split="lines">How well it works</h2>
+        <div>
+          <table class="numbers">
+            <thead><tr>{p.numbers.head.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+            <tbody>{p.numbers.rows.map((r) => <tr><th scope="row">{r[0]}</th>{r.slice(1).map((c) => <td>{c}</td>)}</tr>)}</tbody>
+          </table>
+          <p class="numbers-note">{p.numbers.note}</p>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section" aria-labelledby="todo-title">
+    <div class="wrap section__head section__head--top">
+      <h2 id="todo-title" class="section__title display" data-split="lines">Not done yet</h2>
+      <ul class="list">{p.notDone.map((t) => <li>{t}</li>)}</ul>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <a class="next" href={`/work/${next.slug}/`}>
+      <span class="next__label">Next project, [{next.n}]</span>
+      <span class="next__title display">{next.title}<span class="hl" aria-hidden="true">{next.title}</span></span>
+    </a>
+  </div>
+</Base>

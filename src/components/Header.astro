@@ -1,0 +1,21 @@
+---
+import { site } from '../data/site';
+interface Props { current?: 'projects' | 'skills' | 'about' }
+const { current } = Astro.props;
+const links = [
+  { key: 'projects', label: 'Projects', href: '/#projects' },
+  { key: 'skills', label: 'Skills', href: '/#skills' },
+  { key: 'about', label: 'About', href: '/#about' },
+] as const;
+---
+<header class="site-head">
+  <div class="wrap site-head__bar">
+    <a class="wordmark" href="/"><span class="wordmark__key" aria-hidden="true">XM</span><span class="wordmark__name draw">{site.name}</span></a>
+    <nav class="nav" aria-label="Main">
+      {links.map((l) => (
+        <a class="draw" href={l.href} aria-current={current === l.key ? 'page' : undefined}>{l.label}</a>
+      ))}
+      <a class="btn btn--solid" href={`mailto:${site.email}`}><span class="btn__fill" aria-hidden="true"></span>Email me</a>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import Source from '../components/Source.astro';
+import Reader from '../components/Reader.astro';
+import { site, projects, skills, homeClaims } from '../data/site';
+---
+<Base>
+  <section class="wrap hero" aria-labelledby="hero-name">
+    <h1 id="hero-name" class="hero__name display" data-split="chars" data-intro>Xingran Ma</h1>
+    <div>
+      <p class="hero__claim" data-split="lines" data-intro data-delay="0.15">
+        I build backend and AI systems that check the model’s work.<a class="cite" href="#read">[1-4]<span class="sr-only"> see the code behind this</span></a>
+      </p>
+      <dl class="hero__facts">
+        <dt>School</dt><dd>{site.school}, graduating {site.graduation}</dd>
+        <dt>Looking for</dt><dd>Software, backend, full-stack and AI engineering internships</dd>
+        <dt>Strongest in</dt><dd>Python and Node.js backends, PostgreSQL, LLM integration with validation</dd>
+      </dl>
+      <div class="hero__actions">
+        <a class="btn btn--solid" href={`mailto:${site.email}`}><span class="btn__fill" aria-hidden="true"></span>Email me</a>
+        {site.socials.map((s) => <a class="btn" href={s.href} rel="me noopener"><span class="btn__fill" aria-hidden="true"></span>{s.label}</a>)}
+      </div>
+    </div>
+    <div class="hero__pane" data-sweep-intro>
+      <Source id="bd-extract" solo note="From BeagleDocs: a deadline the model extracts is saved only if this line finds its quote in the document." />
+    </div>
+  </section>
+
+  <section class="section" id="projects" aria-labelledby="projects-title">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 id="projects-title" class="section__title display" data-split="lines">Projects</h2>
+        <p class="section__lede">Ranked by depth. Each number is the citation key used for that project across this site.</p>
+      </div>
+      <ol class="refs">
+        {projects.map((p) => (
+          <li class="ref">
+            <a class="ref__link" href={`/work/${p.slug}/`}>
+              <span class="ref__key" aria-hidden="true">[{p.n}]</span>
+              <span class="ref__title display">{p.title}<span class="hl" aria-hidden="true">{p.title}</span></span>
+              <span class="ref__line">{p.line}</span>
+              <span class="ref__stack">{p.stack.slice(0, 7).join(', ')}</span>
+              <span class="ref__arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="skills" aria-labelledby="skills-title">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 id="skills-title" class="section__title display" data-split="lines">Skills, with sources</h2>
+        <p class="section__lede">Each mark opens the claim and the code that show the skill in that project.</p>
+      </div>
+      <table class="matrix">
+        <caption class="sr-only">Skills by project, each linked to its evidence</caption>
+        <thead>
+          <tr>
+            <th scope="col">Skill</th>
+            {projects.map((p) => <th scope="col"><span class="k">[{p.n}]</span>{p.title}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {skills.map((s) => (
+            <tr>
+              <th scope="row">{s.area}<small>{s.detail}</small></th>
+              {projects.map((p) => {
+                const claim = s.cells[p.slug];
+                return claim ? (
+                  <td><a class="chip" href={`/work/${p.slug}/#${claim}`}><span aria-hidden="true">[{p.n}]</span><span class="chip__name">{p.title}</span><span class="sr-only">{s.area} in {p.title}</span></a></td>
+                ) : (
+                  <td class="is-empty"><span class="sr-only">not in {p.title}</span></td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section" id="read" aria-labelledby="read-title">
+    <div class="wrap">
+      <div class="section__head">
+        <h2 id="read-title" class="section__title display" data-split="lines">Read the code</h2>
+        <p class="section__lede">
+          <span class="only-pointer">Six claims from four projects. As you read each one, the file that proves it opens beside it.</span>
+          <span class="only-touch">Six claims from four projects. Tap “Show the code” under any claim to read the file that proves it.</span>
+        </p>
+      </div>
+      <Reader claims={homeClaims} showProject />
+    </div>
+  </section>
+
+  <section class="section" id="about" aria-labelledby="about-title">
+    <div class="wrap about">
+      <h2 id="about-title" class="section__title display" data-split="lines">About</h2>
+      <div class="prose">
+        <p>I study at the University of British Columbia and graduate in December 2028. The work I like most is deciding what a model is allowed to do and what has to be checked before anyone sees its output: a deadline needs its sentence, a code finding needs its line, a reflection needs the owner’s own words.</p>
+        <p>I have built that in Python, Node.js and Java, on PostgreSQL, Azure, AWS and Cloudflare. I’m looking for internships on software, backend, full-stack or AI engineering teams.</p>
+      </div>
+    </div>
+  </section>
+</Base>

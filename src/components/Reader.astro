@@ -1,0 +1,40 @@
+---
+// Claims on the left, the source pane on the right (desktop). On phones every claim has its own
+// "Show the code" disclosure with the same source figure.
+import Source from './Source.astro';
+import { findClaim, sources, fileName, sourceUrl } from '../data/site';
+
+interface Props {
+  claims: string[];
+  showProject?: boolean;
+}
+const { claims, showProject = false } = Astro.props;
+const items = claims.map((id) => findClaim(id));
+const paneSources = [...new Set(items.map((i) => i.claim.source))];
+---
+<div class="reader" data-reader>
+  <ol class="claims">
+    {items.map(({ claim, project }, i) => {
+      const s = sources[claim.source];
+      return (
+        <li class:list={['claim', { 'is-current': i === 0 }]} id={claim.id} data-claim data-source={claim.source}>
+          {showProject && (
+            <span class="claim__from"><a class="textlink" href={`/work/${project.slug}/`}>{project.title}</a>, {fileName(s)}</span>
+          )}
+          <p class="claim__text">
+            {claim.text}<a class="cite cite--body" href={sourceUrl(s)} rel="noopener" data-cite={claim.source}>[{project.n}]<span class="sr-only"> {fileName(s)} line {s.mark[0]}, source on GitHub</span></a>
+          </p>
+          <details id={`src-${claim.id}`}>
+            <summary>Show the code</summary>
+            <Source id={claim.source} />
+          </details>
+        </li>
+      );
+    })}
+  </ol>
+  <div class="pane" aria-hidden="true">
+    <div class="pane__stick">
+      {paneSources.map((id, i) => <Source id={id} active={i === 0} inPane />)}
+    </div>
+  </div>
+</div>

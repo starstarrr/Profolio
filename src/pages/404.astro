@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import Source from '../components/Source.astro';
+---
+<Base title="No source found" description="This address does not match a page on the site. Go back to the projects." noindex>
+  <section class="wrap lost">
+    <div>
+      <h1 class="lost__title display" data-split="lines" data-intro>No source found for this page.</h1>
+      <p class="section__lede" style="margin-top:1.25rem">This address does not match anything here, so it was dropped, the same way BeagleDocs drops a quote it cannot find.</p>
+      <p style="margin-top:2rem"><a class="btn" href="/#projects"><span class="btn__fill" aria-hidden="true"></span>Back to the projects</a></p>
+    </div>
+    <div data-sweep-intro>
+      <Source id="bd-extract" mark={[180, 182]} solo />
+    </div>
+  </section>
+</Base>

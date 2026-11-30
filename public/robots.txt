@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://xingranma.onrender.com/sitemap-index.xml

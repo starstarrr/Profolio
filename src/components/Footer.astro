@@ -1,0 +1,16 @@
+---
+import { site } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="site-foot">
+  <div class="wrap">
+    <p class="site-foot__ask">Hiring for an internship? Email me.</p>
+    <a class="site-foot__mail display" href={`mailto:${site.email}`}>{site.email}<span class="hl" aria-hidden="true">{site.email}</span></a>
+    <div class="site-foot__row">
+      <p>{site.name}, {year}. Set in Archivo and JetBrains Mono, built with Astro and GSAP. Every claim links to its source.</p>
+      <ul class="site-foot__links">
+        {site.socials.map((s) => <li><a class="textlink" href={s.href} rel="me noopener">{s.label}</a></li>)}
+      </ul>
+    </div>
+  </div>
+</footer>

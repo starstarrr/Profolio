@@ -1,0 +1,34 @@
+---
+// One source excerpt: real file, real line numbers. Marked lines carry an aria-hidden copy in
+// the mark color that the highlighter sweep reveals (clip-path), so text on the mark stays legible.
+// inPane: the desktop pane is a visual companion to the claims (aria-hidden, no tab stops); the
+// same code is reachable from each claim's own link and disclosure.
+import { sources, sourceUrl, type Source } from '../data/site';
+
+interface Props {
+  id: string;
+  mark?: [number, number];
+  solo?: boolean;
+  note?: string;
+  active?: boolean;
+  inPane?: boolean;
+}
+const { id, mark, solo = false, note, active = false, inPane = false } = Astro.props;
+const s: Source = sources[id];
+const [m0, m1] = mark ?? s.mark;
+const url = sourceUrl(s);
+const lines = s.code.map((text, i) => ({ n: s.start + i, text }));
+---
+<figure class:list={['src', { 'src--solo': solo, 'is-active': active }]} data-src={id}>
+  <figcaption class="src__head">
+    <span class="src__repo">{s.repo}</span>
+    <a class="src__file" href={url} rel="noopener" tabindex={inPane ? -1 : undefined}>{s.path}<span class="sr-only">, lines {s.start} to {s.start + s.code.length - 1} on GitHub</span></a>
+  </figcaption>
+  <pre class="src__code" tabindex={inPane ? undefined : 0} aria-label={inPane ? undefined : `Code from ${s.path}`}><code>{lines.map((l) => {
+    const marked = l.n >= m0 && l.n <= m1;
+    return (
+      <span class:list={['ln', { 'is-mark': marked }]}><span class="ln__n" aria-hidden="true">{l.n}</span><span class="ln__t">{marked ? <mark class="sr-only">marked: </mark> : null}{l.text || ' '}</span>{marked && <span class="ln__hl" aria-hidden="true"><span class="ln__n">{l.n}</span><span>{l.text || ' '}{l.n === m1 && <span class="ln__caret" />}</span></span>}</span>
+    );
+  })}</code></pre>
+  {note && <p class="src__note">{note}</p>}
+</figure>
