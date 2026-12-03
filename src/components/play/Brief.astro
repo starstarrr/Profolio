@@ -1,0 +1,36 @@
+---
+// The top of every station, before any play: what the project is, what Xingran built, the skills it used.
+// Everything comes from data/site.ts, where each claim is tied to source code.
+import { projects, skills } from '../../data/site';
+// built: claim ids, each with the skill it shows ("id" or "id:Skill name" to name it here).
+interface Props { slug: string; built: string[]; tryLine: string }
+const { slug, built, tryLine } = Astro.props;
+const p = projects.find((x) => x.slug === slug)!;
+const claims = built.map((spec) => {
+  const [id, area] = spec.split(':');
+  const c = p.claims.find((x) => x.id === id);
+  if (!c) throw new Error(`Brief: no claim ${id} in ${slug}`);
+  return { ...c, area: area ?? skills.find((s) => s.cells[slug] === id)?.area };
+});
+---
+<div class="brief">
+  <div class="brief__what">
+    <p class="brief__k">What it is</p>
+    <p class="brief__summary">{p.summary}</p>
+    <p class="brief__role">{p.role}</p>
+    <div class="brief__links">{p.links.map((l) => <a class="ulink" href={l.href} rel="noopener">{l.label}</a>)}</div>
+  </div>
+  <div class="brief__built">
+    <p class="brief__k">What I built</p>
+    <ul>
+      {claims.map((c) => (
+        <li>{c.area && <b class="brief__area">{c.area}</b>}<span>{c.text}</span></li>
+      ))}
+    </ul>
+  </div>
+  <div class="brief__stack">
+    <p class="brief__k">Stack</p>
+    <ul class="brief__chips">{p.stack.map((s) => <li>{s}</li>)}</ul>
+  </div>
+</div>
+<div class="trybar"><span class="trybar__k">Try it</span><span class="trybar__line">{tryLine}</span><span class="trybar__ctl"><slot /></span></div>

@@ -1,0 +1,115 @@
+---
+// Station 3, ReviewLens AI: the lens. AI findings from the validator's own tests are checked by a
+// port of AiFindingValidator.java against the one chunk the model was shown.
+import CasePanel from './CasePanel.astro';
+import Toy from './Toy.astro';
+import Detective from './Detective.astro';
+import Brief from './Brief.astro';
+import { projects } from '../../data/site';
+import { review } from '../../data/stations';
+const p = projects.find((x) => x.slug === 'reviewlens')!;
+const lines = review.chunk.sourceCode.split('\n');
+const shown = (f: string, v: unknown) => (typeof v === 'string' ? `"${v}"` : String(v));
+// What the test changed on each card, for the card's tab.
+const tabOf = (v: { field: string; value: unknown }) => {
+  switch (v.field) {
+    case '': return 'as the model wrote it';
+    case 'evidence': return `evidence “${v.value}”`;
+    case 'filePath': return `path ${v.value}`;
+    case 'endLine': return `lines ${review.base.startLine}–${v.value}`;
+    default: return `${v.field} ${shown(v.field, v.value)}`;
+  }
+};
+---
+<section class="station" id="reviewlens" aria-labelledby="rl-title" data-station="reviewlens">
+  <div class="mat mat--rl sticker" data-mat>
+    <div class="mat__head">
+      <span class="emblem" aria-hidden="true"><Toy kind="reviewlens" /></span>      <h2 class="mat__title" id="rl-title">ReviewLens AI</h2>
+      <p class="mat__line">Code review with an LLM that keeps only findings whose evidence sits on the lines they cite.<small>Solo project · Java 21, Spring Boot, AWS Bedrock</small></p>
+    </div>
+    <Brief slug="reviewlens" built={['rl-c1:Output validation', 'rl-c2:Bounded LLM context']}
+      tryLine="Eight findings the model could write about one small file, from ReviewLens’ own tests. Pull one and a port of AiFindingValidator.java checks it against the code the model was shown. One survives."><button class="pbtn pbtn--sm" type="button" data-rl-reset hidden>Start over</button></Brief>
+
+    <div class="rl">
+      <div class="rl__code">
+        <p class="kick">The chunk the model was shown</p>
+        <div class="listing sticker" data-listing>
+          <div class="listing__file"><span>{review.chunk.filePath}</span><span>lines {review.chunk.startLine}–{review.chunk.endLine}</span></div>
+          <ol class="listing__lines">
+            {lines.map((l, i) => <li data-line={i + 1}><span class="ln">{i + 1}</span><code>{l}</code></li>)}
+          </ol>
+          <div class="lens" data-lens aria-hidden="true">
+            <!-- The detective from the shelf, holding the lens up to the code. The glass stays clear so the
+                 code is readable; its centre is where pulled cards fly to (data-glass). -->
+            <svg viewBox="0 0 170 160" stroke-linecap="round">
+              <path d="M80 80 L106 106" stroke="#0d1f19" stroke-width="16" />
+              <path d="M85 85 L105 105" stroke="#c67b3e" stroke-width="10" />
+              <path d="M82.9 87.1 L102.9 107.1" stroke="#a35f2c" stroke-width="2.6" />
+              <path d="M87.1 82.9 L107.1 102.9" stroke="#e2a468" stroke-width="2" />
+              <path d="M77 77 L85 85" stroke="#d9a441" stroke-width="12" stroke-linecap="butt" />
+              <path d="M79.5 74.5 L87.5 82.5" stroke="#f3d27a" stroke-width="2" stroke-linecap="butt" />
+              <path d="M72.8 81.2 L81.2 72.8 M80.8 89.2 L89.2 80.8" stroke="#0d1f19" stroke-width="2" />
+              <circle data-glass cx="50" cy="50" r="38.5" fill="none" stroke="#0d1f19" stroke-width="10" />
+              <circle cx="50" cy="50" r="38.5" fill="none" stroke="#d9a441" stroke-width="5" />
+              <path d="M88.5 50 A38.5 38.5 0 0 1 50 88.5" fill="none" stroke="#b07f22" stroke-width="5" />
+              <path d="M11.5 50 A38.5 38.5 0 0 1 50 11.5" fill="none" stroke="#f3d27a" stroke-width="2" />
+              <path d="M79.9 58 A31 31 0 0 1 58 79.9" fill="none" stroke="#0d1f19" stroke-width="4" opacity=".12" />
+              <path d="M21.8 39.7 A30 30 0 0 1 39.7 21.8" fill="none" stroke="#fffaf0" stroke-width="4" opacity=".75" />
+              <circle cx="45.8" cy="20.3" r="2" fill="#fffaf0" opacity=".75" />
+              <g transform="translate(104 82)">
+                <Detective look={[-2.6, -2.4]} />
+                <path d="M55 44 C 60 52 58 62 51 66 C 48 60 48 50 51 44 Z" fill="#82603f" stroke="#0d1f19" stroke-width="2" stroke-linejoin="round" />
+                <path d="M7 50 C -1 46 -5 36 -2 26 C 3 22 10 26 11 34 C 12 40 11 46 7 50 Z" fill="#82603f" stroke="#0d1f19" stroke-width="2" stroke-linejoin="round" />
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="pins" data-pins aria-live="polite"></div>
+        <div class="tray">
+          <p class="tray__k">Discarded <b data-discarded>0</b></p>
+          <div class="tray__slips" data-tray></div>
+        </div>
+      </div>
+
+      <div class="rl__cards">
+        <p class="kick">The model’s findings, one field changed on each <a class="ulink" href={review.testUrl} rel="noopener">from ReviewLens’ tests</a></p>
+        <p class="deck__hint">Pull any card. The lens checks it against the code the model was shown.</p>
+        <!-- A card file: each card's tab says what the test changed; the front card is shown whole. -->
+        <ul class="findings deck" data-deck style={`--n:${review.variants.length}`}>
+          {review.variants.map((v, i) => (
+            <li style={`--k:${i}`}>
+              <button class="finding" type="button" data-variant={i}>
+                <span class="finding__tab"><b>#{i + 1}</b> {tabOf(v)}</span>
+                <span class="finding__top"><b>BUG · HIGH</b><span>{v.field === 'confidence' ? v.value : review.base.confidence}</span></span>
+                <span class="finding__title">{review.base.title}</span>
+                <span class="finding__cite"><span class:list={[v.field === 'filePath' && 'chg']}>{v.field === 'filePath' ? v.value : review.base.filePath}</span>:<span class:list={[(v.field === 'startLine' || v.field === 'endLine') && 'chg']}>{review.base.startLine}{v.field === 'endLine' ? `–${v.value}` : ''}</span></span>
+                <span class="finding__ev">evidence <code class:list={[v.field === 'evidence' && 'chg']}>{v.field === 'evidence' ? v.value : review.base.evidence}</code></span>
+                {v.field === 'severity' && <span class="finding__ev">severity <code class="chg">{shown(v.field, v.value)}</code></span>}
+                {v.field === 'confidence' && <span class="finding__ev">confidence <code class="chg">{v.value}</code></span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+        <details class="forge">
+          <summary>Make up a finding</summary>
+          <form class="forge__form" data-rl-form autocomplete="off">
+            <label>File<input name="filePath" value="src/user.js" /></label>
+            <label>From line<input name="startLine" value="1" inputmode="numeric" /></label>
+            <label>To line<input name="endLine" value="1" inputmode="numeric" /></label>
+            <label>Confidence<input name="confidence" value="0.9" inputmode="decimal" /></label>
+            <label>Severity<select name="severity"><option>LOW</option><option>MEDIUM</option><option selected>HIGH</option><option>CRITICAL</option><option>INFO</option></select></label>
+            <label class="wide">Evidence<input name="evidence" value="user.profile.name" /></label>
+            <button class="pbtn pbtn--blue" type="submit">Check it</button>
+          </form>
+        </details>
+      </div>
+    </div>
+
+    <p class="planout__src">Checked in your browser by a port of <a class="ulink" href={review.ruleUrl} rel="noopener">AiFindingValidator.java</a>: exact field set, source AI, a real category, severity above INFO, confidence 0.8 to 1, whole line numbers, no field that looks like a secret, at least six letters or digits of evidence, and that evidence inside the exact file and lines it cites.</p>
+
+    <div class="mat__foot mat__foot--solo">
+      <button class="pbtn pbtn--wide" type="button" aria-expanded="false" aria-controls="rl-case" data-case-toggle><span aria-hidden="true">+</span> <span data-case-label>Open the case</span></button>
+    </div>
+    <CasePanel project={p} id="rl-case" extra={['Static rules and validated AI findings are merged afterwards. Location alone never merges two findings: a rule finding and an AI finding merge only for a hard-coded secret described as one.']} />
+  </div>
+</section>

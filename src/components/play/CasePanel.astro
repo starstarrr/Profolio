@@ -1,0 +1,38 @@
+---
+// The fold-out case for a station: what it is, role, stack, decisions, limits and links.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import type { Project } from '../../data/site';
+interface Props { project: Project; id: string; image?: ImageMetadata; credit?: string; roleNote?: string; extra?: string[] }
+const { project: p, id, image, credit, roleNote, extra = [] } = Astro.props;
+---
+<div class="case" id={id} hidden>
+  <div class="case__text">
+    <h3>{p.title}</h3>
+    <p>{p.summary}</p>
+    {p.problem.map((t) => <p>{t}</p>)}
+    <h4>Role</h4>
+    <p>{p.role}.{roleNote && ` ${roleNote}`}</p>
+    <h4>Stack</h4>
+    <ul class="stack">{p.stack.map((s) => <li>{s}</li>)}</ul>
+    <h4>{p.decisionsLede}</h4>
+    <ul class="dots">{[...p.claims.map((c) => c.text), ...extra].map((t) => <li>{t}</li>)}</ul>
+    {p.notDone.map((t) => <p class="case__limit">Not done yet: {t.charAt(0).toLowerCase() + t.slice(1)}</p>)}
+  </div>
+  <div class="case__media">
+    {image && (
+      <figure class="case__fig">
+        <span class="case__shot"><Image src={image} alt={p.imageAlt ?? ''} widths={[640, 960, 1280]} sizes="(max-width: 900px) 92vw, 40vw" /></span>
+        {credit && <figcaption class="case__cap">{credit}</figcaption>}
+      </figure>
+    )}
+    <ol class="flowlist">
+      {p.flow.map((f) => <li class:list={[f.verifies && 'is-check']}><b>{f.label}</b><span>{f.detail}</span></li>)}
+    </ol>
+    <p class="case__cap">{p.flowCaption}</p>
+    <div class="case__links">
+      {p.links.map((l, i) => <a class:list={[i === 0 ? 'pbtn pbtn--ink' : 'ulink']} href={l.href} rel="noopener">{l.label}</a>)}
+      <a class="ulink" href={`/work/${p.slug}/`}>Full case study</a>
+    </div>
+  </div>
+</div>

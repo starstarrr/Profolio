@@ -1,0 +1,44 @@
+---
+// A Cassandra node drawn as a little mochi friend: the three of them gossip, which is how a Cassandra
+// ring learns who is alive. The bulb on the antenna is the node's state (the .led the ring script
+// colours); a knocked-over friend shows ×× eyes and an "o" mouth.
+// Drawn in a 70 x 64 box. `state` 'live' renders both faces and lets CSS pick one (the station);
+// 'up' / 'down' render a single face (the shelf toy). `k` thickens strokes when drawn scaled down.
+interface Props { tone?: 'yellow' | 'pink' | 'mint'; state?: 'live' | 'up' | 'down'; k?: number }
+const { tone = 'yellow', state = 'live', k = 1 } = Astro.props;
+const ink = '#0d1f19';
+const tones = {
+  yellow: ['#ffdd4a', '#e8b82a', '#fff3b0'],
+  pink: ['#f3b0bf', '#e08a9f', '#fbd8e0'],
+  mint: ['#a8d6b5', '#7fb894', '#d8f0de'],
+} as const;
+const [c, s, l] = tones[tone];
+const w = (n: number) => +(n * k).toFixed(2);
+const bulb = state === 'down' ? '#d8432c' : '#a8d6b5';
+const body = 'M6 52 C 3 34 16 15 35 15 C 54 15 67 34 64 52 C 63 57 58 58 54 58 H16 C 12 58 7 57 6 52 Z';
+---
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M35 16 C 35 11.5 36 9 37.5 7.5" fill="none" stroke={ink} stroke-width={w(2.5)} />
+  <circle class="led" cx="38" cy="5.6" r="3.8" fill={bulb} stroke={ink} stroke-width={w(2)} />
+  <ellipse cx="24" cy="57.5" rx="6.5" ry="3.6" fill={s} stroke={ink} stroke-width={w(2.5)} />
+  <ellipse cx="46" cy="57.5" rx="6.5" ry="3.6" fill={s} stroke={ink} stroke-width={w(2.5)} />
+  <path d={body} fill={c} />
+  <path d="M47 18.5 C 58 24 66 38 64 52 C 63 57 58 58 54 58 H44 C 54 54 58 44 57 34 C 56 27 52 22 47 18.5 Z" fill={s} />
+  <path d="M13.5 35 C 15.5 28 20.5 22.5 27 20.5" fill="none" stroke={l} stroke-width={w(3)} />
+  <ellipse cx="19.5" cy="44" rx="4.2" ry="2.5" fill="#f08b6f" opacity=".5" />
+  <ellipse cx="50.5" cy="44" rx="4.2" ry="2.5" fill="#f08b6f" opacity=".5" />
+  {state !== 'down' && (
+    <g class="eyes">
+      <ellipse cx="27" cy="36" rx="3.1" ry="4.3" fill={ink} /><ellipse cx="43" cy="36" rx="3.1" ry="4.3" fill={ink} />
+      <circle cx="28.1" cy="34.2" r="1.15" fill="#fffaf0" /><circle cx="44.1" cy="34.2" r="1.15" fill="#fffaf0" />
+      <path class="mouth" d="M32 42.5 q3 3 6 0" fill="none" stroke={ink} stroke-width={w(2.25)} />
+    </g>
+  )}
+  {state !== 'up' && (
+    <g class="xeyes">
+      <path d="M24 33 l6 6 M30 33 l-6 6 M40 33 l6 6 M46 33 l-6 6" fill="none" stroke={ink} stroke-width={w(2.75)} />
+      <ellipse cx="35" cy="44.5" rx="2.3" ry="2.7" fill={ink} />
+    </g>
+  )}
+  <path d={body} fill="none" stroke={ink} stroke-width={w(3.25)} />
+</g>

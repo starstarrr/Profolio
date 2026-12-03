@@ -1,0 +1,34 @@
+---
+// ReviewLens' detective: an owl in a deerstalker. Drawn in a 60 x 76 box (hat from y 1, feet to y 76);
+// wings and the magnifier belong to each scene, so the owl can hold the lens wherever it is needed.
+// `look` nudges the pupils toward what the owl is inspecting.
+interface Props { look?: [number, number] }
+const { look = [0, 0] } = Astro.props;
+const ink = '#0d1f19';
+const [lx, ly] = look;
+const tweed = { base: '#c9a36a', shade: '#b18a50', line: '#9c7743', band: '#7a4e26' };
+---
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M22 71.5 l-3.2 3.6 M22 71.5 v4.6 M22 71.5 l3.2 3.6 M38 71.5 l-3.2 3.6 M38 71.5 v4.6 M38 71.5 l3.2 3.6" fill="none" stroke={ink} stroke-width="4.5" />
+  <path d="M22 71.5 l-3.2 3.6 M22 71.5 v4.6 M22 71.5 l3.2 3.6 M38 71.5 l-3.2 3.6 M38 71.5 v4.6 M38 71.5 l3.2 3.6" fill="none" stroke="#f2994a" stroke-width="2" />
+  <path d="M30 16 C 47 16 57 30 57 47 C 57 63 46 72 30 72 C 14 72 3 63 3 47 C 3 30 13 16 30 16 Z" fill="#a07a55" />
+  <path d="M41 18.5 C 51 23 57 33 57 47 C 57 63 46 72 30 72 C 43 66 49 56 49 45 C 49 33 46 24 41 18.5 Z" fill="#82603f" />
+  <path d="M30 42 C 40 42 46 51 45 60 C 44 67 38 71 30 71 C 22 71 16 67 15 60 C 14 51 20 42 30 42 Z" fill="#f5efe3" />
+  <path d="M38 45 C 43 48 45.5 54 45 60 C 44 67 38 71 30 71 C 37 67 40.5 61 40.5 55 C 40.5 51 39.5 47.5 38 45 Z" fill="#e4d7bf" />
+  <path d="M23 52 l2 2 2 -2 M31 52 l2 2 2 -2 M27 58 l2 2 2 -2 M35 58 l2 2 2 -2 M23 64 l2 2 2 -2 M31 64 l2 2 2 -2" fill="none" stroke="#bba985" stroke-width="1.3" />
+  <path d="M30 16 C 47 16 57 30 57 47 C 57 63 46 72 30 72 C 14 72 3 63 3 47 C 3 30 13 16 30 16 Z" fill="none" stroke={ink} stroke-width="2.75" />
+  <path d="M30 25 C 34 21 46 21 47 31 C 48 40 40 43 30 41 C 20 43 12 40 13 31 C 14 21 26 21 30 25 Z" fill="#ecdcc0" stroke={ink} stroke-width="1.75" />
+  <circle cx="22" cy="31.5" r="7.5" fill="#fffaf0" stroke={ink} stroke-width="2" />
+  <circle cx="38" cy="31.5" r="7.5" fill="#fffaf0" stroke={ink} stroke-width="2" />
+  <circle cx={22 + lx} cy={31.5 + ly} r="3.6" fill={ink} /><circle cx={38 + lx} cy={31.5 + ly} r="3.6" fill={ink} />
+  <circle cx={23.3 + lx} cy={30 + ly} r="1.2" fill="#fffaf0" /><circle cx={39.3 + lx} cy={30 + ly} r="1.2" fill="#fffaf0" />
+  <path d="M27.4 36.5 L30 42 L32.6 36.5 Z" fill="#f2994a" stroke={ink} stroke-width="1.6" />
+  <path d="M15 22 C 9 21.5 3 23 1.5 26.5 C 8 27.8 14 26.8 19.5 24 Z M45 22 C 51 21.5 57 23 58.5 26.5 C 52 27.8 46 26.8 40.5 24 Z" fill={tweed.shade} stroke={ink} stroke-width="2" />
+  <path d="M13 24 C 12 10 20 4 30 4 C 40 4 48 10 47 24 Z" fill={tweed.base} />
+  <path d="M30 4 C 40 4 48 10 47 24 H37 C 38 14 35 7.5 30 4 Z" fill={tweed.shade} />
+  <path d="M22 6.5 V20.5 M30 4.5 V20.5 M38 6.5 V20.5 M16 12 H44 M13.6 17 H46.4" fill="none" stroke={tweed.line} stroke-width="1.25" />
+  <path d="M13 20.5 H47 V24 H13 Z" fill={tweed.band} />
+  <path d="M13 24 C 12 10 20 4 30 4 C 40 4 48 10 47 24 Z" fill="none" stroke={ink} stroke-width="2.5" />
+  <path d="M30 4.5 C 27 1 23 1.5 24 4.5 C 25 6.5 28 6 30 4.5 C 32 6 35 6.5 36 4.5 C 37 1.5 33 1 30 4.5 Z" fill={tweed.band} stroke={ink} stroke-width="1.4" />
+  <path d="M17 18 C 17.5 13 20 9.5 24 7.5" fill="none" stroke="#e6c88f" stroke-width="1.75" />
+</g>

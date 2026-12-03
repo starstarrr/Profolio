@@ -1,0 +1,134 @@
+---
+// Small illustrated objects for the shelf, one per stop. Each is lit from the top left, like the
+// hard shadows: a 3px ink contour, a flat shade on the right, a thin highlight on the left, and
+// finer 1.25–2px lines for material detail (shingles, grain, petals, glints).
+import { star } from '../../lib/star';
+import Detective from './Detective.astro';
+import Mochi from './Mochi.astro';
+interface Props { kind: 'beagledocs' | 'petalpal' | 'reviewlens' | 'cassandra-log-lab' | 'me' }
+const { kind } = Astro.props;
+const ink = '#0d1f19';
+const line = { fill: 'none', stroke: ink, 'stroke-width': 3, 'stroke-linejoin': 'round' } as const;
+const fine = (stroke: string, w = 1.5) => ({ fill: 'none', stroke, 'stroke-width': w, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }) as const;
+const brass = { base: '#d9a441', shade: '#b07f22', lit: '#f3d27a' };
+const photoStar = star(52, 36.5, 11.5);
+---
+<svg class="toy__art" viewBox="0 0 104 96" aria-hidden="true">
+  {kind === 'beagledocs' && (
+    <>
+      <rect x="22" y="44" width="60" height="46" fill="#f5efe3" />
+      <rect x="70" y="44" width="12" height="46" fill="#e4d7bf" />
+      <path d="M22 60 H39 M65 60 H82 M22 72 H39 M65 72 H82 M22 84 H39 M65 84 H82" {...fine('#d3c4a7')} />
+      <g fill="#c4b393"><circle cx="25.5" cy="64" r=".8" /><circle cx="78.5" cy="64" r=".8" /><circle cx="25.5" cy="76" r=".8" /><circle cx="78.5" cy="76" r=".8" /></g>
+      <rect x="22" y="44" width="60" height="7" fill={ink} opacity=".14" />
+      <path d="M39 90 V71 a13 13 0 0 1 26 0 V90 Z" fill={ink} />
+      <ellipse cx="52" cy="82" rx="7.5" ry="7" fill="#c67b3e" stroke={ink} stroke-width="1.5" />
+      <path d="M52 75.5 C 50.6 79 50 82 50.5 85 H53.5 C 54 82 53.4 79 52 75.5 Z" fill="#f5efe3" />
+      <ellipse cx="52" cy="86.2" rx="4.6" ry="3" fill="#f5efe3" />
+      <ellipse cx="52" cy="84.7" rx="1.9" ry="1.35" fill={ink} />
+      <circle cx="48.6" cy="80.4" r="1.3" fill={ink} /><circle cx="55.4" cy="80.4" r="1.3" fill={ink} />
+      <path d="M45 77 C 41.5 79 41 85 43.5 88.5 C 45.6 86.5 46.2 81 45.6 77.4 Z M59 77 C 62.5 79 63 85 60.5 88.5 C 58.4 86.5 57.8 81 58.4 77.4 Z" fill="#6f3d1c" stroke={ink} stroke-width="1.25" stroke-linejoin="round" />
+      <g stroke={ink} stroke-width="2.5" fill={ink}><rect x="46" y="51.6" width="12" height="2.8" rx="1.4" /><circle cx="46" cy="51.6" r="1.9" /><circle cx="46" cy="54.4" r="1.9" /><circle cx="58" cy="51.6" r="1.9" /><circle cx="58" cy="54.4" r="1.9" /></g>
+      <g fill="#fffaf0"><rect x="46" y="51.6" width="12" height="2.8" rx="1.4" /><circle cx="46" cy="51.6" r="1.9" /><circle cx="46" cy="54.4" r="1.9" /><circle cx="58" cy="51.6" r="1.9" /><circle cx="58" cy="54.4" r="1.9" /></g>
+      <rect x="22" y="44" width="60" height="46" rx="2" {...line} />
+      <path d="M13 48 L52 12 L91 48 Z" fill="#ffdd4a" />
+      <path d="M52 12 L91 48 H52 Z" fill="#eec43a" />
+      <path d="M39 24 H65 M26 36 H78 M45.5 24 V36 M58.5 24 V36 M39 36 V48 M52 36 V48 M65 36 V48" {...fine('#c89b14')} />
+      <path d="M21 44.5 L49.5 18.5" {...fine('#fff2ad', 2)} />
+      <path d="M13 48 L52 12 L91 48 Z" {...line} stroke-width="3.25" />
+    </>
+  )}
+  {kind === 'petalpal' && (
+    <>
+      <path d="M55 50 C 62 40 71 26 77 13 M49 50 C 45 38 41 26 40 18 M50 50 C 42 46 35 40 31 37" {...fine(ink, 1.6)} />
+      <g stroke={ink} stroke-width="1.25">
+        <ellipse cx="77.2" cy="13.5" rx="2.1" ry="2.8" fill="#8f7ad8" />
+        <ellipse cx="75" cy="18.5" rx="2.2" ry="2.8" fill="#b6a6ea" transform="rotate(-25 75 18.5)" /><ellipse cx="79.2" cy="19.8" rx="2.2" ry="2.8" fill="#b6a6ea" transform="rotate(25 79.2 19.8)" />
+        <ellipse cx="73.4" cy="24.6" rx="2.3" ry="2.9" fill="#b6a6ea" transform="rotate(-25 73.4 24.6)" /><ellipse cx="77.6" cy="25.8" rx="2.3" ry="2.9" fill="#8f7ad8" transform="rotate(25 77.6 25.8)" />
+        <ellipse cx="71.4" cy="30.6" rx="2.3" ry="2.9" fill="#8f7ad8" transform="rotate(-25 71.4 30.6)" /><ellipse cx="75.4" cy="31.8" rx="2.3" ry="2.9" fill="#b6a6ea" transform="rotate(25 75.4 31.8)" />
+      </g>
+      <path d="M40 9 C 43.6 12 43.6 16 40 18.4 C 36.4 16 36.4 12 40 9 Z" fill="#f3b0bf" stroke={ink} stroke-width="1.5" stroke-linejoin="round" />
+      <path d="M41 11 C 42 12.5 42.2 14.5 41.4 16" {...fine('#e08a9f', 1.1)} />
+      <path d="M37 16.5 L40 20 L43 16.5 C 41.5 17.6 38.5 17.6 37 16.5 Z" fill="#a8d6b5" stroke={ink} stroke-width="1.2" stroke-linejoin="round" />
+      <g transform="rotate(-10 28 36)">
+        {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => (
+          <ellipse cx="28" cy="30.2" rx="2.4" ry="4.6" fill="#fffaf0" stroke={ink} stroke-width="1.3" transform={`rotate(${k * 40} 28 36)`} />
+        ))}
+        <circle cx="28" cy="36" r="3.4" fill="#ffdd4a" stroke={ink} stroke-width="1.4" />
+        <circle cx="27" cy="35" r=".9" fill="#fff3b0" />
+      </g>
+      <path d="M47 50 C 39 50 33 45 31 40 C 38 39 44 43 47 50 Z M57 49 C 65 49 71 44 73 39 C 66 38 60 42 57 49 Z" fill="#a8d6b5" stroke={ink} stroke-width="1.75" stroke-linejoin="round" />
+      <path d="M46 49 C 41 47 36 44 33.5 41 M58 48 C 63 46 68 43 70.5 40" {...fine('#6fae80', 1.2)} />
+      <g transform="translate(-9.8 -6.5) scale(1.15)">
+        <path d="M40 28 C 39 19 45 13.5 52 13.5 C 59 13.5 65 19 64 28 C 63 35.5 58 39.5 52 39.5 C 46 39.5 41 35.5 40 28 Z" fill="#f3b0bf" />
+        <path d="M58.5 16 C 62.8 18.8 64.6 23 64 28 C 63 35.5 58 39.5 52 39.5 C 57 35.5 60 29.5 58.5 16 Z" fill="#e48ea3" />
+        <path d="M44 21.5 C 45.5 18.2 48 16.4 51 16" {...fine('#fbd8e0', 1.8)} />
+        <path d="M45 26.5 C 45 20.5 49 18.2 52.6 18.6 C 57 19.2 59.2 22.8 58.6 26.8" {...fine(ink, 1.4)} />
+        <path d="M48.6 26.2 C 48.6 22.6 51 21.6 53 22.1 C 55.5 22.8 55.9 26 53.9 27.3 C 52 28.4 50.4 27 51.2 25.5" {...fine(ink, 1.3)} />
+        <path d="M43 30.2 C 46 34.3 50 35.8 53 35.6 C 57 35.3 60 32.8 61.6 29.6" {...fine(ink, 1.25)} />
+        <path d="M40 28 C 39 19 45 13.5 52 13.5 C 59 13.5 65 19 64 28 C 63 35.5 58 39.5 52 39.5 C 46 39.5 41 35.5 40 28 Z" {...line} stroke-width="2.1" />
+      </g>
+      <path d="M45 50 H59 V56 C 66 58.5 70 64.5 70 72 C 70 82 65 89 58 90.5 H46 C 39 89 34 82 34 72 C 34 64.5 38 58.5 45 56 Z" fill="#e6f2f1" />
+      <path d="M60 57 C 66 59.5 70 65 70 72 C 70 82 65 89 58 90.5 H56 C 62 86 65.5 80 65.5 72 C 65.5 65 63 60 60 57 Z" fill="#cfe3e4" />
+      <path d="M34.3 70 C 44 72 60 72 69.7 70 C 70 82 65 89 58 90.5 H46 C 39 89 34 82 34.3 70 Z" fill="#a9d6e3" />
+      <path d="M50 88 V50 M54 88 L55 50 M47 86 L48.5 50" {...fine('#5f9e73', 1.6)} opacity=".75" />
+      <path d="M35 70.2 C 44 72.2 60 72.2 69 70.2" {...fine('#ffffff', 1.25)} opacity=".8" />
+      <path d="M45 50 H59 V56 C 66 58.5 70 64.5 70 72 C 70 82 65 89 58 90.5 H46 C 39 89 34 82 34 72 C 34 64.5 38 58.5 45 56 Z" {...line} stroke-width="3" />
+            <path d="M39.5 64 C 37.8 68 37.6 74 39.6 79" {...fine('#ffffff', 2.2)} opacity=".9" />
+      <circle cx="41.6" cy="83" r="1.2" fill="#ffffff" opacity=".85" />
+      
+      <path d="M52 54 C 47 49.5 41.5 49.5 41.5 54 C 41.5 58.5 47 57.5 52 54 Z M52 54 C 57 49.5 62.5 49.5 62.5 54 C 62.5 58.5 57 57.5 52 54 Z" fill="#e2687f" stroke={ink} stroke-width="1.6" stroke-linejoin="round" />
+      <path d="M51 55.5 L47.5 63 L50.2 62.4 L51.4 64.6 L52.6 56 Z M53 55.5 L56.5 63 L53.8 62.4 L52.6 64.6 L51.4 56 Z" fill="#e2687f" stroke={ink} stroke-width="1.3" stroke-linejoin="round" />
+      <circle cx="52" cy="54" r="2.3" fill="#c94f67" stroke={ink} stroke-width="1.4" />
+    </>
+  )}
+  {kind === 'reviewlens' && (
+    <g transform="translate(22 17)">
+      <Detective look={[1.2, 0.6]} />
+      <path d="M5 44 C 0 52 2 62 9 66 C 12 60 12 50 9 44 Z" fill="#82603f" stroke={ink} stroke-width="2" stroke-linejoin="round" />
+      <path d="M47 41.5 L57 51.5" stroke={ink} stroke-width="7" stroke-linecap="round" />
+      <path d="M48.5 43 L57 51.5" stroke="#c67b3e" stroke-width="3.6" stroke-linecap="round" />
+      <circle cx="38" cy="31.5" r="10" fill="#fffaf0" />
+      <circle cx="39.4" cy="32.3" r="5.4" fill={ink} />
+      <circle cx="41.2" cy="30.2" r="1.9" fill="#fffaf0" />
+      <circle cx="38" cy="31.5" r="10" fill="#8ccbe0" opacity=".3" />
+      <path d="M31 28.5 A 8 8 0 0 1 34.5 24.4" {...fine('#fffaf0', 1.75)} />
+      <circle cx="38" cy="31.5" r="11.75" fill="none" stroke={ink} stroke-width="5.5" />
+      <circle cx="38" cy="31.5" r="11.75" fill="none" stroke={brass.base} stroke-width="2.6" />
+      <path d="M49.75 31.5 A 11.75 11.75 0 0 1 38 43.25" {...fine(brass.shade, 2.6)} />
+      <path d="M27.4 26.5 A 11.75 11.75 0 0 1 33 20.8" {...fine(brass.lit, 1.4)} />
+      <path d="M51 40 C 59 40 64 46 62.5 53 C 58 56 52 53.5 50 47.5 Z" fill="#82603f" stroke={ink} stroke-width="2" stroke-linejoin="round" />
+    </g>
+  )}
+  {kind === 'cassandra-log-lab' && (
+    <>
+      <path d="M52 22 L20 74" fill="none" stroke="#f5efe3" stroke-width="2.5" stroke-dasharray=".5 6" stroke-linecap="round" opacity=".85" />
+      <path d="M52 22 L80 76 M20 74 L80 76" fill="none" stroke="#f5efe3" stroke-width="2.5" stroke-dasharray=".5 6" stroke-linecap="round" opacity=".3" />
+      <g transform="translate(34.5 4) scale(.5)"><Mochi tone="yellow" state="up" k={1.8} /></g>
+      <g transform="translate(2.5 57) scale(.5)"><Mochi tone="pink" state="up" k={1.8} /></g>
+      <g transform="translate(62 58) scale(.5) rotate(78 35 40)"><Mochi tone="mint" state="down" k={1.8} /></g>
+      <rect x="72" y="2" width="22" height="13" rx="6.5" fill="#fffaf0" stroke={ink} stroke-width="1.75" />
+      <path d="M75.5 14.4 L73.6 19.4 L80.6 14.4 Z" fill="#fffaf0" />
+      <path d="M75.5 15 L73.6 19.4 L80.6 15" {...fine(ink, 1.75)} />
+      <g fill={ink}><circle cx="78" cy="8.5" r="1.3" /><circle cx="83" cy="8.5" r="1.3" /><circle cx="88" cy="8.5" r="1.3" /></g>
+      <path d="M92 57.5 L93 60.5 L96 61.5 L93 62.5 L92 65.5 L91 62.5 L88 61.5 L91 60.5 Z M99.5 66 L100.2 68 L102.2 68.7 L100.2 69.4 L99.5 71.4 L98.8 69.4 L96.8 68.7 L98.8 68 Z" fill="#ffdd4a" stroke={ink} stroke-width="1" stroke-linejoin="round" />
+    </>
+  )}
+  {kind === 'me' && (
+    <g transform="rotate(-6 52 50)">
+      <rect x="22" y="8" width="60" height="76" rx="2.5" fill="#fffaf0" />
+      <path d="M77.5 9.5 H80.5 V82.5 H77.5 Z" fill="#efe5d2" />
+      <rect x="29" y="15" width="46" height="44" fill="#1c3a32" />
+      <path d="M29 53 C 40 48.5 57 48 75 52 V59 H29 Z" fill="#234539" />
+      <g fill="#f5efe3" opacity=".8"><circle cx="34" cy="21" r="1" /><circle cx="70" cy="20.5" r="1.2" /><circle cx="67" cy="29" r=".8" /><circle cx="35.5" cy="33" r=".8" /><circle cx="71" cy="43" r="1" /><circle cx="33.5" cy="45" r=".9" /></g>
+      <path d={photoStar.outline} fill="#ffdd4a" />
+      <path d={photoStar.facets} fill="#e8b82a" />
+      <path d={photoStar.outline} fill="none" stroke={ink} stroke-width="1.75" stroke-linejoin="round" />
+      <rect x="29" y="15" width="46" height="3" fill={ink} opacity=".35" />
+      <rect x="29" y="15" width="46" height="44" fill="none" stroke={ink} stroke-width="2" />
+      <path d="M32 71.5 c3 -2.5 5 2.5 8 0 s5 -2.5 8 0 s5 2.5 8 0" {...fine(ink, 1.75)} opacity=".5" />
+      <rect x="22" y="8" width="60" height="76" rx="2.5" {...line} />
+      <g transform="rotate(5 52 7)"><rect x="40" y="2.5" width="24" height="9" rx="1" fill="#a8d6b5" opacity=".88" /><path d="M41.5 5 H62.5" {...fine('#fffaf0', 1.25)} opacity=".45" /></g>
+    </g>
+  )}
+</svg>

@@ -1,0 +1,151 @@
+---
+// Layout for the "Make Something Up" experience. Case pages keep layouts/Base.astro until they are redesigned.
+import { site, projects } from '../data/site';
+import '../styles/desk.css';
+
+interface Props { title?: string; description?: string }
+const {
+  title = `${site.name} | Backend and AI engineering`,
+  description = 'Xingran Ma, Computer Science at UBC, graduating December 2028. Backend and AI projects you can test: every claim on this site has to show its source.',
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
+const ogImage = new URL('/og.png', Astro.site ?? site.url).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: site.role,
+  url: site.url,
+  email: `mailto:${site.email}`,
+  alumniOf: { '@type': 'CollegeOrUniversity', name: site.school },
+  sameAs: site.socials.map((s) => s.href),
+};
+const stations = [
+  { id: 'beagledocs', name: 'BeagleDocs', sub: 'the late deadline', live: true },
+  { id: 'petalpal', name: 'PetalPal', sub: 'not built yet', live: false },
+  { id: 'reviewlens', name: 'ReviewLens AI', sub: 'not built yet', live: false },
+  { id: 'cassandra-log-lab', name: 'Cassandra log lab', sub: 'not built yet', live: false },
+  { id: 'me', name: 'Source: me', sub: 'not built yet', live: false },
+];
+const roles: Record<string, string> = {
+  beagledocs: 'Solo · Kiroween 2026 hackathon',
+  petalpal: 'Co-founded with Jinyin Cao',
+  reviewlens: 'Solo',
+  'cassandra-log-lab': 'Solo',
+};
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#16302a" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <link rel="preload" href="/fonts/archivo-100_900-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/newsreader-latin-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+    </script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.8l2.75 5.86 6.42.74-4.77 4.36 1.3 6.33L12 16.9l-5.7 3.19 1.3-6.33L2.83 9.4l6.42-.74z" /></symbol>
+      <symbol id="paperclip" viewBox="0 0 20 46"><path d="M6 14v20a4 4 0 0 0 8 0V8a6 6 0 0 0-12 0v28a8 8 0 0 0 16 0V14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></symbol>
+    </svg>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="dk-head">
+      <div class="wrap dk-head__bar">
+        <a class="dk-mark" href="/" aria-label="Xingran Ma, home">
+          <svg aria-hidden="true"><use href="#star" fill="currentColor" /></svg><span>Xingran Ma</span>
+        </a>
+        <nav class="dk-nav" aria-label="Main">
+          <button class="dk-nav__link" type="button" data-index-open aria-haspopup="dialog" aria-expanded="false"><span>Projects</span><span class="dk-nav__count" aria-hidden="true">4</span></button>
+          <a class="btn btn--paper" href={`mailto:${site.email}`}>Email me</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <!-- Reading card: five stars, one per stop. It shows the way; it keeps no score. -->
+    <aside class="card" data-card data-state="hidden" aria-label="Reading card">
+      <div class="card__panel" id="card-panel" hidden>
+        <p class="card__title">Your reading card</p>
+        <p class="card__hint">A star fills when you try a station or open its case.</p>
+        <ol class="card__list">
+          {stations.map((s, i) => (
+            <li>
+              {s.live ? (
+                <a href={`#${s.id}`} data-card-link={s.id}>
+                  <svg class="star" data-star={s.id} aria-hidden="true"><use href="#star" class="fill" /><use href="#star" class="edge" /></svg>
+                  <span class="card__name">{s.name}</span><span class="card__sub" data-card-sub={s.id}>{s.sub}</span>
+                </a>
+              ) : (
+                <span class="soon">
+                  <svg class="star" data-star={s.id} aria-hidden="true"><use href="#star" class="fill" /><use href="#star" class="edge" /></svg>
+                  <span class="card__name">{s.name}</span><span class="card__sub">{s.sub}</span>
+                </span>
+              )}
+            </li>
+          ))}
+        </ol>
+        <div class="card__foot">
+          <span>Made-up claims caught: <b data-count>0</b>. The counter is <a href="https://github.com/starstarrr/PaperTrail/blob/main/services/api/papertrail/extraction/service.py#L181" rel="noopener">line 181 of BeagleDocs</a>.</span>
+          <button class="card__clear" type="button" data-card-clear>Clear</button>
+        </div>
+      </div>
+      <button class="card__toggle" type="button" aria-expanded="false" aria-controls="card-panel" data-card-toggle>
+        <span class="stars" aria-hidden="true">
+          {stations.map((s) => <svg class="star" data-star={s.id}><use href="#star" class="fill" /><use href="#star" class="edge" /></svg>)}
+        </span>
+        <span class="sr-only" data-card-sr>Reading card: 0 of 5 stops visited</span>
+        <span class="card__count" aria-hidden="true">rejected <b data-count>0</b></span>
+      </button>
+    </aside>
+
+    <dialog class="index" data-index aria-labelledby="index-title">
+      <div class="index__inner">
+        <div class="index__top">
+          <h2 id="index-title">Projects</h2>
+          <button class="index__close" type="button" data-index-close aria-label="Close projects">×</button>
+        </div>
+        <ol>
+          {projects.map((p) => (
+            <li>
+              <span class="index__n">0{p.n}</span>
+              <div>
+                <h3>{p.title}</h3>
+                <p>{p.line}</p>
+                <p class="index__meta">{roles[p.slug]} · {p.year} · {p.stack.slice(0, 5).join(', ')}</p>
+                <div class="index__links">
+                  {p.slug === 'beagledocs' && <a class="tlink" href="#beagledocs" data-index-close>Try it here</a>}
+                  <a class="tlink" href={`/work/${p.slug}/`}>Read the case</a>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </dialog>
+
+    <script>
+      import { boot } from '../scripts/desk/main';
+      boot();
+    </script>
+  </body>
+</html>

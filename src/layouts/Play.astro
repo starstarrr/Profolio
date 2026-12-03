@@ -1,0 +1,160 @@
+---
+// Playset layout for the "Make Something Up" home. Case pages keep layouts/Base.astro until they are redesigned.
+import { site, projects } from '../data/site';
+import '../styles/play.css';
+
+interface Props { title?: string; description?: string }
+const {
+  title = `${site.name} | Backend and AI engineering`,
+  description = 'Xingran Ma, Computer Science at UBC, graduating December 2028. Backend and AI projects you can play with: every claim on this site has to show its source.',
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url).href;
+const ogImage = new URL('/og.png', Astro.site ?? site.url).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: site.role,
+  url: site.url,
+  email: `mailto:${site.email}`,
+  alumniOf: { '@type': 'CollegeOrUniversity', name: site.school },
+  sameAs: site.socials.map((s) => s.href),
+};
+const stops = [
+  { id: 'beagledocs', name: 'BeagleDocs', sub: 'the late deadline', href: '#beagledocs' },
+  { id: 'petalpal', name: 'PetalPal', sub: 'the sieve', href: '#petalpal' },
+  { id: 'reviewlens', name: 'ReviewLens AI', sub: 'the lens', href: '#reviewlens' },
+  { id: 'cassandra-log-lab', name: 'Cassandra log lab', sub: 'the ring', href: '#cassandra-log-lab' },
+  { id: 'me', name: 'Source: me', sub: 'her words, events and a real dog', href: '#me' },
+];
+const roles: Record<string, string> = {
+  beagledocs: 'Solo · Kiroween 2026 hackathon',
+  petalpal: 'Co-founded with Jinyin Cao',
+  reviewlens: 'Solo',
+  'cassandra-log-lab': 'Solo',
+};
+const colors: Record<string, string> = { beagledocs: 'var(--star)', petalpal: 'var(--pink)', reviewlens: 'var(--blue)', 'cassandra-log-lab': 'var(--orange)' };
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#16302a" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <link rel="preload" href="/fonts/archivo-100_900-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+    </script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="star" viewBox="0 0 24 24"><path d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6l-6.4 3.5 1.4-7.1-5.3-5 7.2-.9z" /></symbol>
+      <!-- Rubber-stamp ink: rough edges plus small gaps where the rubber didn't touch. -->
+      <filter id="ink" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="2" seed="4" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G" result="d" />
+        <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="1" seed="9" result="s" />
+        <feColorMatrix in="s" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -4 2.9" result="m" />
+        <feComposite in="d" in2="m" operator="in" />
+      </filter>
+      <filter id="ink-sm" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="d" />
+        <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="1" seed="9" result="s" />
+        <feColorMatrix in="s" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -3 2.6" result="m" />
+        <feComposite in="d" in2="m" operator="in" />
+      </filter>
+      <!-- A screwed-up paper ball, with a trace of the red REJECTED ink. -->
+      <symbol id="paperball" viewBox="0 0 40 40">
+        <path d="M8 14 L15 5.5 L26 7 L34.5 13.5 L33 26 L25.5 34.5 L13 33.5 L5.5 25 Z" fill="#fffaf0" stroke="#0d1f19" stroke-width="2.6" stroke-linejoin="round" />
+        <path d="M15 5.5 L19 18 L34.5 13.5 M19 18 L13 33.5 M19 18 L33 26 M8 14 L19 18" fill="none" stroke="#0d1f19" stroke-width="1.3" stroke-linejoin="round" opacity=".4" />
+        <path d="M22.5 21.5 q4 -1 6.5 1.5 M24 26 l4 -1" fill="none" stroke="#d8432c" stroke-width="2" stroke-linecap="round" />
+      </symbol>
+    </svg>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="head">
+      <a class="head__name" href="/" aria-label="Xingran Ma, home">
+        <svg aria-hidden="true"><use href="#star" /></svg><span>Xingran Ma</span>
+      </a>
+      <nav class="head__nav" aria-label="Main">
+        <button class="head__link" type="button" data-index-open aria-haspopup="dialog" aria-expanded="false">Projects <span aria-hidden="true">4</span></button>
+        <a class="head__link" href="#contact">Contact</a>
+        <a class="pbtn pbtn--cream" href={`mailto:${site.email}`}>Email me</a>
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <!-- Reading card: five holes, one per stop. It shows the way; it keeps no score. -->
+    <aside class="card" data-card data-state="hidden" aria-label="Reading card">
+      <div class="card__panel" id="card-panel" hidden>
+        <p class="card__title">Your reading card</p>
+        <p class="card__hint">A star goes in a hole when you try a station or open its case.</p>
+        <ol class="card__list">
+          {stops.map((s) => (
+            <li>
+              <a href={s.href} data-card-link={s.href.slice(1)}>
+                <svg class="star" data-star={s.id} aria-hidden="true"><use href="#star" /></svg>
+                <span class="card__name">{s.name}</span><span class="card__sub">{s.sub}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <div class="card__foot">
+          <span>Made-up claims caught: <b data-count>0</b>. BeagleDocs keeps the same counter, <a href="https://github.com/starstarrr/PaperTrail/blob/main/services/api/papertrail/extraction/service.py#L181" rel="noopener">line 181</a>.</span>
+          <button class="card__clear" type="button" data-card-clear>Clear</button>
+        </div>
+      </div>
+      <button class="card__toggle" type="button" aria-expanded="false" aria-controls="card-panel" data-card-toggle>
+        <span class="card__label" aria-hidden="true">stops</span>
+        <span class="holes" aria-hidden="true">
+          {stops.map((s) => <svg class="star" data-star={s.id}><use href="#star" /></svg>)}
+        </span>
+        <span class="sr-only" data-card-sr>Reading card: 0 of 5 stops visited</span>
+      </button>
+    </aside>
+
+    <dialog class="index" data-index aria-labelledby="index-title">
+      <div class="index__inner">
+        <div class="index__top">
+          <h2 id="index-title">Projects</h2>
+          <button class="index__close" type="button" data-index-close aria-label="Close projects">×</button>
+        </div>
+        <ol class="index__list">
+          {projects.map((p) => (
+            <li style={`--c:${colors[p.slug]}`}>
+              <h3>{p.title}</h3>
+              <p>{p.line}</p>
+              <p class="index__meta">{roles[p.slug]} · {p.year} · {p.stack.slice(0, 5).join(', ')}</p>
+              <div class="index__links">
+                <a class="pbtn pbtn--star pbtn--sm" href={`#${p.slug}`} data-index-close>Play with it</a>
+                <a class="ulink" href={`/work/${p.slug}/`}>Read the case study</a>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </dialog>
+
+    <script>
+      import { boot } from '../scripts/play/main';
+      boot();
+    </script>
+  </body>
+</html>

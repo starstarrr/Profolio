@@ -1,0 +1,67 @@
+---
+// Station 4, Cassandra log lab: the ring. Knock nodes over and the page replays the run recorded on
+// 2026-11-10, with the real log lines, at ten times speed.
+import CasePanel from './CasePanel.astro';
+import Toy from './Toy.astro';
+import Mochi from './Mochi.astro';
+import Brief from './Brief.astro';
+import { projects } from '../../data/site';
+import { cassandra } from '../../data/stations';
+const p = projects.find((x) => x.slug === 'cassandra-log-lab')!;
+const pos: Record<number, [number, number]> = { 1: [50, 16], 2: [16, 78], 3: [84, 78] };
+const tone = { 1: 'yellow', 2: 'pink', 3: 'mint' } as const;
+---
+<section class="station" id="cassandra-log-lab" aria-labelledby="cs-title" data-station="cassandra-log-lab">
+  <div class="mat mat--cs" data-mat>
+    <div class="mat__head">
+      <span class="emblem" aria-hidden="true"><Toy kind="cassandra-log-lab" /></span>      <h2 class="mat__title" id="cs-title">Cassandra log lab</h2>
+      <p class="mat__line">A three-node Cassandra 5.0 cluster, a log collector that survives restarts, and five failures written down.<small>Solo project</small></p>
+    </div>
+    <Brief slug="cassandra-log-lab" built={['cl-c1:Idempotent pipeline', 'cl-c2:Log rotation handling']}
+      tryLine="Replay the failure run I recorded on Nov 10, 2026, at 10× speed. Knock nodes over and read what each one wrote to its log, line for line."><button class="pbtn pbtn--sm" type="button" data-cs-reset hidden>Run it again</button></Brief>
+
+    <div class="cs">
+      <div class="cs__left">
+        <div class="ring" data-ring>
+          <svg class="ring__links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <line data-edge="1-2" x1="50" y1="16" x2="16" y2="78" /><line data-edge="1-3" x1="50" y1="16" x2="84" y2="78" /><line data-edge="2-3" x1="16" y1="78" x2="84" y2="78" />
+          </svg>
+          {cassandra.nodes.map((n) => (
+            <div class="cnode" data-cnode={n.n} style={`left:${pos[n.n][0]}%;top:${pos[n.n][1]}%`}>
+              <svg viewBox="0 0 70 64" aria-hidden="true"><Mochi tone={tone[n.n as 1 | 2 | 3]} /></svg>
+              <span class="cnode__name">{n.name}{n.role && <small> · {n.role}</small>}</span>
+              <span class="cnode__ip">{n.ip}</span>
+              <span class="cnode__say" data-say></span>
+              {n.n === 1 && <span class="hints" data-hints hidden><b>hints</b><span data-hint-bytes></span></span>}
+            </div>
+          ))}
+          <div class="readout" data-readout aria-hidden="true"></div>
+        </div>
+        <div class="clock" aria-live="off"><span class="clock__k">UTC</span><b data-clock>19:25:00</b><span class="clock__since" data-since></span></div>
+        <ol class="steps" data-steps>
+          {cassandra.steps.map((s, i) => (
+            <li data-step-li={i}><button class="step" type="button" data-step={i} disabled={i > 0}><span class="step__at">{s.at}</span>{s.label}</button></li>
+          ))}
+        </ol>
+        <p class="cs__note" data-cs-note aria-live="polite">The real run started with node3. Knock it over.</p>
+      </div>
+
+      <div class="cs__right">
+        <div class="tape">
+          <div class="tape__bar">
+            <span>system.log, all nodes</span>
+            <label class="tape__filter"><input type="checkbox" data-warn-only /> WARN and above only</label>
+          </div>
+          <ol class="tape__lines" data-tape></ol>
+          <p class="tape__empty" data-tape-empty>Lines from the recorded run appear here as the clock reaches them.</p>
+        </div>
+        <p class="planout__src">Every line is copied from <a class="ulink" href={cassandra.docUrl} rel="noopener">TROUBLESHOOTING.md</a> and the command output saved in <span class="mono">runs/</span>. Only the clock is sped up. Addresses are Docker-internal.</p>
+      </div>
+    </div>
+
+    <div class="mat__foot mat__foot--solo">
+      <button class="pbtn pbtn--wide" type="button" aria-expanded="false" aria-controls="cs-case" data-case-toggle><span aria-hidden="true">+</span> <span data-case-label>Open the case</span></button>
+    </div>
+    <CasePanel project={p} id="cs-case" extra={['Proved on the cluster: 6,340 events indexed; a restart with saved offsets read only the 1 line written while it was stopped, and re-reading every file from byte 0 still left 6,340.']} />
+  </div>
+</section>

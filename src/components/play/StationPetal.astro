@@ -1,0 +1,140 @@
+---
+// Station 2, PetalPal: the sieve. Model drafts for a weekly reflection drop through a port of
+// lib/insight-validate.js; a sentence that passes blooms in the bed, one that fails is caught.
+import CasePanel from './CasePanel.astro';
+import Toy from './Toy.astro';
+import Brief from './Brief.astro';
+import { projects } from '../../data/site';
+import petalWeb from '../../assets/petalpal-web.webp';
+import { MOODS, SRC } from '../../lib/garden';
+import { flowerImg } from '../../lib/flowers';
+const p = projects.find((x) => x.slug === 'petalpal')!;
+const DAYS = 7;
+// Example events, written for this page (not from the app): a plan, small good things, a question, feelings.
+const TRIES = [
+  'I want to run every morning.',
+  'Went for a run by the river. The light was lovely.',
+  'Coffee with a friend after class.',
+  'Why do I always leave things to the last minute?',
+  'Got the offer! Can’t wait to start, and so thankful to my mentor.',
+];
+// What PetalPal does with one entry, in order. Each is true to the file it links to.
+const STEPS = [
+  { id: 'mood', title: 'You pick the mood', body: 'It is final. A model may add feelings later, but its instructions forbid changing the mood and an answer that tries is thrown out.', skills: ['LLM guardrails'], src: 'lib/haiku-event-emotion.js' },
+  { id: 'feel', title: 'A model reads what happened', body: 'It returns up to two of 18 feelings, strongest first, or none. The answer is checked against that list, the call runs only if you turned AI on, and your words go in as data, never as instructions.', skills: ['LLM integration', 'Schema validation', 'Prompt-injection defence'], src: 'lib/event-flower.js' },
+  { id: 'species', title: 'Code picks the flower', body: 'A SHA-256 hash of you, the day and the mood picks one of that mood’s flowers, skipping ones you planted lately. No randomness: the same day gives the same flower.', skills: ['Deterministic backend design', 'Node.js'], src: 'lib/flower-engine.js' },
+  { id: 'accent', title: 'Mood and feelings combine', body: 'The mood chose the species; the first feeling gives it a colour and the second an effect, from one config table. A feeling that only repeats the mood is dropped.', skills: ['Config-driven design'], src: 'lib/flower-variant-config.js' },
+  { id: 'memory', title: 'The day becomes a memory', body: 'It is stored with a 384-number embedding in PostgreSQL with pgvector, so months of days can be searched later. Production search is still being built.', skills: ['Embeddings', 'PostgreSQL + pgvector', 'Prisma'], src: 'prisma/schema.prisma' },
+  { id: 'week', title: 'Three entries unlock Sunday', body: 'Code counts the week and picks one finding: a plan you came back to, small good things, a question left open, or how the week turned. With AI on, Claude rewords it and a checker refuses invented numbers, quotes or causes.', skills: ['Deterministic backend design', 'LLM output validation'], src: 'lib/insight-compute.js' },
+];
+---
+<section class="station" id="petalpal" aria-labelledby="pp-title" data-station="petalpal">
+  <div class="mat mat--pp sticker" data-mat>
+    <div class="mat__head">
+      <span class="emblem" aria-hidden="true"><Toy kind="petalpal" /></span>      <h2 class="mat__title" id="pp-title">PetalPal</h2>
+      <p class="mat__line">{p.line}<small>Co-founded with Jinyin Cao (Jastrevia) · Xingran: backend, AI, retrieval, security · Jinyin: product, frontend and visual design</small></p>
+    </div>
+
+    <Brief slug="petalpal" built={['pp-c1:LLM cost and consent gate', 'pp-c3:Durable AI jobs', 'pp-c5:Output validation in two languages']}
+      tryLine="Plant a week. Each day you pick a mood (required) and can say what happened; the mood picks the flower and the feelings in your words colour it. This page runs PetalPal’s own flower code. The steps under the garden show what happens to your entry and the skill behind each step."><button class="pbtn pbtn--sm" type="button" data-gd-reset hidden>Start the week over</button></Brief>
+
+    <!-- ===== Plant a week ===== -->
+    <div class="gd" data-garden>
+      <form class="gd__journal sticker" data-gd-form autocomplete="off">
+        <p class="gd__day"><span data-gd-day>Day 1</span><small data-gd-left>7 days in this week</small></p>
+        <fieldset class="moods">
+          <legend>How was today?</legend>
+          {MOODS.map((m, i) => (
+            <label class="mood">
+              <input type="radio" name="mood" value={m.id} required={i === 0} />
+              <span class="mood__art" set:html={flowerImg(m.pool[0], 's')} />
+              <span class="mood__en">{m.en}</span>
+            </label>
+          ))}
+        </fieldset>
+        <label class="gd__what"><span>What happened? <small>optional · stays on this page</small></span>
+          <textarea name="what" rows="2" maxlength="160" placeholder="Got the offer! Can’t wait to start, and so thankful to my mentor."></textarea>
+        </label>
+        <div class="tries" role="group" aria-label="Example events">
+          {TRIES.map((t) => <button class="try" type="button" data-try={t}>{t}</button>)}
+        </div>
+        <div class="read" data-gd-read aria-live="polite">
+          <p class="read__k">Feelings in your words</p>
+          <p class="read__v" data-gd-read-v><span class="read__none">Write what happened, or pick an example.</span></p>
+          <p class="read__note">In the app Claude Haiku reads the event, only if you turned AI on, and returns up to two of 18 feelings. Here a small word list stands in.</p>
+        </div>
+        <!-- The journal runs as tall as the column beside it; PetalPal's fairy takes the spare room, when there is any. -->
+        <div class="gd__spare" aria-hidden="true"><img src="/petalpal/fairy-tea.webp" alt="" width="217" height="320" loading="lazy" /></div>
+        <button class="pbtn pbtn--pink pbtn--wide" type="submit" data-gd-plant>Plant today’s flower</button>
+      </form>
+
+      <div class="garden" aria-label="This week’s garden">
+        <div class="garden__head">
+          <p class="garden__title">This week’s bouquet</p>
+          <p class="garden__credit">One painted flower per day, as in the app. Flower art from PetalPal; visual design by Jinyin Cao.</p>
+        </div>
+        <ol class="plots" data-gd-plots>
+          {Array.from({ length: DAYS }, (_, i) => (
+            <li class="plot" data-plot={i}>
+              <button class="plot__flower" type="button" disabled aria-label={`Day ${i + 1}: nothing planted yet`}></button>
+              <span class="plot__stake"><b data-plot-day>Day {i + 1}</b><span data-plot-mood></span></span>
+            </li>
+          ))}
+        </ol>
+        <div class="fcard" data-gd-card hidden></div>
+      </div>
+
+      <aside class="notes" aria-label="What happens to your entry">
+        <p class="notes__k">What happens to your entry <small>each step lights up as you plant</small></p>
+        <ol class="notes__list" data-gd-notes>
+          {STEPS.map((s, i) => (
+            <li class="note2" data-step={s.id}>
+              <b class="note2__t"><span class="note2__n">{i + 1}</span>{s.title}</b>
+              <span class="note2__b">{s.body}</span>
+              <span class="note2__now" data-now aria-live="polite"></span>
+              <span class="note2__skills">{s.skills.map((k) => <i>{k}</i>)}</span>
+              <a class="note2__src" href={`${SRC}${s.src}`} rel="noopener">{s.src.split('/').pop()}</a>
+            </li>
+          ))}
+        </ol>
+      </aside>
+
+      <!-- ===== Sunday and the deck it draws from. Once a card is dealt the deck goes and Sunday opens across the row. ===== -->
+      <div class="week" data-week>
+        <!-- ===== Sunday: the week's reflection, written from the visitor's own entries by PetalPal's code-only path. ===== -->
+        <div class="sun is-locked" id="pp-sunday" data-sun>
+          <div class="sun__head">
+            <img class="sun__seal" src="/petalpal/said-before.webp" alt="" width="58" height="59" loading="lazy" />
+            <div><p class="sun__k">Sunday</p><p class="sun__t" data-sun-range>This week’s reflection</p></div>
+          </div>
+          <div class="sun__body" data-sun-body aria-live="polite">
+            <p class="sun__h">This week's flowers are still growing</p>
+            <p class="sun__unlock">Write 3 entries in a week to see that week's reflection.</p>
+            <p class="sun__q"><img src="/petalpal/weekly/question.webp" alt="" width="34" height="36" loading="lazy" /><span>Which moment this week would you like to keep?</span></p>
+          </div>
+          <p class="sun__src">Written by PetalPal’s own <a class="ulink" href={`${SRC}lib/insight-compute.js`} rel="noopener">code templates</a>, as the app does when AI is off.</p>
+        </div>
+
+        <!-- The petal card deck the Sunday card comes from (lib/petal-cards.js, lib/petal-card-match.js). -->
+        <div class="pdeck" data-pdeck>
+          <div class="pdeck__stack" aria-hidden="true">
+            {[0, 1, 2, 3, 4].map((i) => <img class="pdeck__back" style={`--i:${i}`} src="/petalpal/backs/lilac.webp" alt="" width="200" height="306" loading="lazy" />)}
+          </div>
+          <div class="pdeck__copy">
+            <p class="pdeck__k">Petal cards</p>
+            <p class="pdeck__h">69 cards in the deck</p>
+            <p class="pdeck__b">Each Sunday, code matches one to your week: to the week’s finding if there is one, otherwise to your moods. The same week always gets the same card.</p>
+            <p class="pdeck__now" data-pdeck-now aria-live="polite">Plant 3 days to get this week’s card.</p>
+            <a class="pdeck__src" href={`${SRC}lib/petal-card-match.js`} rel="noopener">petal-card-match.js</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="mat__foot mat__foot--solo">
+      <button class="pbtn pbtn--wide" type="button" aria-expanded="false" aria-controls="pp-case" data-case-toggle><span aria-hidden="true">+</span> <span data-case-label>Open the case</span></button>
+    </div>
+    <CasePanel project={p} id="pp-case" image={petalWeb} credit="The PetalPal website. Painting, characters and visual design by Jinyin Cao." />
+  </div>
+</section>

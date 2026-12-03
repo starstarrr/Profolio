@@ -1,106 +1,335 @@
 ---
-import Base from '../layouts/Base.astro';
-import Source from '../components/Source.astro';
-import Reader from '../components/Reader.astro';
-import { site, projects, skills, homeClaims } from '../data/site';
----
-<Base>
-  <section class="wrap hero" aria-labelledby="hero-name">
-    <h1 id="hero-name" class="hero__name display" data-split="chars" data-intro>Xingran Ma</h1>
-    <div>
-      <p class="hero__claim" data-split="lines" data-intro data-delay="0.15">
-        I build backend and AI systems that check the model’s work.<a class="cite" href="#read">[1-4]<span class="sr-only"> see the code behind this</span></a>
-      </p>
-      <dl class="hero__facts">
-        <dt>School</dt><dd>{site.school}, graduating {site.graduation}</dd>
-        <dt>Looking for</dt><dd>Software, backend, full-stack and AI engineering internships</dd>
-        <dt>Strongest in</dt><dd>Python and Node.js backends, PostgreSQL, LLM integration with validation</dd>
-      </dl>
-      <div class="hero__actions">
-        <a class="btn btn--solid" href={`mailto:${site.email}`}><span class="btn__fill" aria-hidden="true"></span>Email me</a>
-        {site.socials.map((s) => <a class="btn" href={s.href} rel="me noopener"><span class="btn__fill" aria-hidden="true"></span>{s.label}</a>)}
-      </div>
-    </div>
-    <div class="hero__pane" data-sweep-intro>
-      <Source id="bd-extract" solo note="From BeagleDocs: a deadline the model extracts is saved only if this line finds its quote in the document." />
-    </div>
-  </section>
+import { Image } from 'astro:assets';
+import Play from '../layouts/Play.astro';
+import Beagle from '../components/play/Beagle.astro';
+import Toy from '../components/play/Toy.astro';
+import Brief from '../components/play/Brief.astro';
+import StationPetal from '../components/play/StationPetal.astro';
+import StationReview from '../components/play/StationReview.astro';
+import StationCassandra from '../components/play/StationCassandra.astro';
+import { site, projects } from '../data/site';
+import { sources, slips, jokes, docs, chain, quoteTries } from '../data/lab';
+import todayShot from '../assets/beagledocs-today.png';
+import SourceMe from '../components/play/SourceMe.astro';
+import { star } from '../lib/star';
+const stampStar = star(80, 34, 9.5).outline;
+const stampLabel = star(80, 131, 6).outline;
 
-  <section class="section" id="projects" aria-labelledby="projects-title">
-    <div class="wrap">
-      <div class="section__head">
-        <h2 id="projects-title" class="section__title display" data-split="lines">Projects</h2>
-        <p class="section__lede">Ranked by depth. Each number is the citation key used for that project across this site.</p>
+// The mat shows excerpts; each must be a verbatim part of its fixture.
+for (const d of docs) if (!d.text.includes(d.excerpt)) throw new Error(`Excerpt of ${d.file} is not verbatim`);
+
+const bd = projects.find((p) => p.slug === 'beagledocs')!;
+const linkedin = site.socials.find((s) => s.label === 'LinkedIn')!;
+const github = site.socials.find((s) => s.label === 'GitHub')!;
+const ticketColors = ['var(--cream)', 'var(--star)', 'var(--pink)', 'var(--blue)'];
+const rots = [-2, 1.5, -1, 2.2, -1.6, 1];
+const docOf = Object.fromEntries(docs.map((d) => [d.id, d]));
+// Static marks before the planner runs: the date phrases a reader would spot first.
+const dateMarks: Record<string, string[]> = {
+  email: ['three weeks', 'by December 2'],
+  guide: ['by Tuesday, December 15, 2026'],
+  tuition: ['due on Tuesday, December 8, 2026'],
+};
+const withMarks = (id: string) => {
+  let html = docOf[id].excerpt.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!);
+  for (const m of dateMarks[id]) html = html.replace(m, `<mark>${m}</mark>`);
+  return html;
+};
+const shelf = [
+  { id: 'beagledocs', name: 'BeagleDocs', href: '#beagledocs' },
+  { id: 'petalpal', name: 'PetalPal', href: '#petalpal' },
+  { id: 'reviewlens', name: 'ReviewLens AI', href: '#reviewlens' },
+  { id: 'cassandra-log-lab', name: 'Cassandra log lab', href: '#cassandra-log-lab' },
+  { id: 'me', name: 'Source: me', href: '#me' },
+] as const;
+const labData = { sources, jokes, docs, chain, quoteTries };
+---
+<Play>
+  <!-- ============ Arrival: the claim checker ============ -->
+  <section class="hero" id="top" aria-labelledby="name">
+    <div class="hero__left">
+      <div class="tag sticker">
+        <div class="tag__band"><b>HELLO</b><span>my name is</span></div>
+        <h1 class="tag__name" id="name">Xingran Ma</h1>
+        <p class="tag__meta">Backend and AI engineering<br />Computer Science at UBC · graduating Dec 2028</p>
       </div>
-      <ol class="refs">
-        {projects.map((p) => (
-          <li class="ref">
-            <a class="ref__link" href={`/work/${p.slug}/`}>
-              <span class="ref__key" aria-hidden="true">[{p.n}]</span>
-              <span class="ref__title display">{p.title}<span class="hl" aria-hidden="true">{p.title}</span></span>
-              <span class="ref__line">{p.line}</span>
-              <span class="ref__stack">{p.stack.slice(0, 7).join(', ')}</span>
-              <span class="ref__arrow" aria-hidden="true">↗</span>
-            </a>
+      <!-- Phones: the scene is below the tickets, so the beagle peeks over the name tag in the meantime. -->
+      <div class="peek" aria-hidden="true"><Beagle /></div>
+      <p class="pitch">I build backend and AI systems that refuse to say anything they can’t point to. <em>So does this page.</em> Hand it a claim about me.</p>
+
+      <ul class="tickets" aria-label="Claims to check">
+        {slips.map((s, i) => (
+          <li>
+            <button
+              class:list={['ticket', s.placeholder && 'ticket--placeholder']}
+              type="button"
+              data-claim={s.placeholder ? '' : s.text}
+              data-placeholder={s.placeholder ? '' : undefined}
+              style={`--c:${ticketColors[i % ticketColors.length]};--r:${rots[i]}deg`}
+            >
+              <small>Xingran</small><span class="ticket__text">{s.text}</span>{s.placeholder && <span class="ticket__flag">placeholder</span>}
+            </button>
           </li>
         ))}
-      </ol>
+        <li>
+          <button class="ticket" type="button" data-claim={jokes[0]} data-joke style={`--c:var(--mint);--r:${rots[5]}deg`}>
+            <small>Xingran</small><span class="ticket__text">{jokes[0]}</span>
+          </button>
+        </li>
+      </ul>
+
+      <form class="make" data-make autocomplete="off">
+        <label for="claim">Xingran</label>
+        <input id="claim" name="claim" type="text" maxlength="160" placeholder="make something up…" />
+        <button class="pbtn pbtn--star" type="submit">Stamp it</button>
+      </form>
+      <noscript><p class="pitch">The claim checker needs JavaScript. Every project is in the Projects list.</p></noscript>
+    </div>
+
+    <div class="scene" data-scene>
+      <div class="stage" data-stage>
+        <svg class="stamp" data-stamp viewBox="0 0 160 200" aria-hidden="true">
+          <!-- A wooden stamp lit from the top left: rubber on a foam cushion, a grained block with a
+               paper label, a turned neck in a brass ferrule, and a lacquered knob with a star inlay.
+               The rubber's centre stays at about 80% of the drawing's height (arrival.ts aims it). -->
+          <g stroke-linecap="round" stroke-linejoin="round">
+            <rect x="24" y="147" width="112" height="7" fill="#44544d" stroke="#0d1f19" stroke-width="2.5" />
+            <rect x="26" y="153" width="108" height="15" rx="3" fill="#d8432c" />
+            <path d="M26 162 H134 V165 a3 3 0 0 1 -3 3 H29 a3 3 0 0 1 -3 -3 Z" fill="#b13521" />
+            <path d="M31 156.5 H72" fill="none" stroke="#f08b6f" stroke-width="1.75" />
+            <rect x="26" y="153" width="108" height="15" rx="3" fill="none" stroke="#0d1f19" stroke-width="3.5" />
+            <rect x="20" y="106" width="120" height="44" rx="9" fill="#c67b3e" />
+            <path d="M29 107.75 H131 C 135.5 107.75 138 110.5 138.25 116 H21.75 C 22 110.5 24.5 107.75 29 107.75 Z" fill="#dc9a5f" />
+            <path d="M126 116 H138.25 V141 C 138.25 145.5 135.5 148.25 131 148.25 H126 Z" fill="#a35f2c" />
+            <path d="M27 126 C 38 124.5 48 127.5 59 126 M27 133.5 C 36 132.5 46 135 59 133.5 M27 141 C 38 139.5 48 142.5 59 141 M101 126 C 108 124.5 114 127 123 126 M101 133.5 C 108 132.5 115 135 123 133.5 M101 141 C 108 139.5 114 142.5 123 141" fill="none" stroke="#a35f2c" stroke-width="1.25" opacity=".7" />
+            <path d="M21.75 116 H138.25" stroke="#0d1f19" stroke-width="1.75" opacity=".5" />
+            <rect x="63" y="121" width="34" height="20" rx="2" fill="#fffaf0" stroke="#0d1f19" stroke-width="2" />
+            <path d={stampLabel} fill="#0d1f19" />
+            <rect x="20" y="106" width="120" height="44" rx="9" fill="none" stroke="#0d1f19" stroke-width="3.5" />
+            <path d="M70 58 H90 V65 C 90 71 95 75 95.5 83 L97 100 H63 L64.5 83 C 65 75 70 71 70 65 Z" fill="#c67b3e" />
+            <path d="M85 58 H90 V65 C 90 71 95 75 95.5 83 L97 100 H87 L86.5 83 C 86.5 76 85 71 85 65 Z" fill="#a35f2c" />
+            <path d="M69.6 86 L68.8 96 M73.5 60.5 V62.5" fill="none" stroke="#dc9a5f" stroke-width="2.5" />
+            <path d="M70 65 H90 M65 83 H95.5" stroke="#0d1f19" stroke-width="1.75" />
+            <path d="M70 58 H90 V65 C 90 71 95 75 95.5 83 L97 100 H63 L64.5 83 C 65 75 70 71 70 65 Z" fill="none" stroke="#0d1f19" stroke-width="3.5" />
+            <rect x="58" y="97" width="44" height="10" rx="2.5" fill="#d9a441" />
+            <path d="M90 97 H99.5 a2.5 2.5 0 0 1 2.5 2.5 V104.5 a2.5 2.5 0 0 1 -2.5 2.5 H90 Z" fill="#b07f22" />
+            <path d="M62 100.5 H86" stroke="#f3d27a" stroke-width="1.75" />
+            <rect x="58" y="97" width="44" height="10" rx="2.5" fill="none" stroke="#0d1f19" stroke-width="3" />
+            <circle cx="80" cy="34" r="28" fill="#e8b82a" />
+            <circle cx="76.5" cy="30.5" r="22.5" fill="#ffdd4a" />
+            <ellipse cx="66" cy="20" rx="6.5" ry="3.5" fill="#fff6c4" transform="rotate(-38 66 20)" />
+            <circle cx="59.5" cy="29" r="1.6" fill="#fff6c4" />
+            <circle cx="80" cy="34" r="13.5" fill="none" stroke="#0d1f19" stroke-width="1.75" opacity=".55" />
+            <path d={stampStar} fill="#0d1f19" />
+            <circle cx="80" cy="34" r="28" fill="none" stroke="#0d1f19" stroke-width="3.5" />
+          </g>
+        </svg>
+        <div class="rule"><b>No source, no star.</b><span>The rule BeagleDocs, PetalPal and ReviewLens follow, applied to me.</span></div>
+        <div class="pad sticker" data-pad>
+          <p class="pad__hint">Pick a ticket.<br />The beagle checks it against the sources.</p>
+        </div>
+        <div class="receipt-slot"><div class="receipt" data-receipt role="status" aria-live="polite"></div></div>
+        <Beagle class="beagle--hero" label="A beagle, the BeagleDocs mascot, watching the stamp" />
+        <div class="bubble" data-bubble aria-hidden="true"></div>
+        <div class="jar" data-jar>
+          <svg viewBox="0 0 150 190" aria-hidden="true">
+            <!-- Glass with an ink contour and a cream rim line, a ridged red tin lid (the jar holds what
+                 was rejected), and an apothecary label for the count. -->
+            <path d="M34 28 h82 c0 10 18 14 18 34 v100 c0 14 -10 22 -24 22 h-70 c-14 0 -24 -8 -24 -22 v-100 c0 -20 18 -24 18 -34 z" fill="rgba(245,239,227,.12)" stroke="#0d1f19" stroke-width="5.5" stroke-linejoin="round" />
+            <path d="M34 28 h82 c0 10 18 14 18 34 v100 c0 14 -10 22 -24 22 h-70 c-14 0 -24 -8 -24 -22 v-100 c0 -20 18 -24 18 -34 z" fill="none" stroke="#f5efe3" stroke-width="1.75" stroke-linejoin="round" opacity=".8" />
+            <path d="M37 33 H113 M39.5 38 H110.5" stroke="#f5efe3" stroke-width="1.5" stroke-linecap="round" opacity=".35" />
+            <rect x="28" y="6" width="94" height="22" rx="6" fill="#d8432c" />
+            <path d="M110 6 H116 a6 6 0 0 1 6 6 V22 a6 6 0 0 1 -6 6 H110 Z" fill="#b13521" />
+            <path d="M36 13 V23 M42 13 V23 M48 13 V23 M54 13 V23 M60 13 V23 M66 13 V23 M72 13 V23 M78 13 V23 M84 13 V23 M90 13 V23 M96 13 V23 M102 13 V23 M108 13 V23 M114 13 V23" stroke="#a52f1d" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M34 9.75 H104" stroke="#f08b6f" stroke-width="2" stroke-linecap="round" />
+            <rect x="28" y="6" width="94" height="22" rx="6" fill="none" stroke="#0d1f19" stroke-width="3.5" />
+            <rect x="22" y="58" width="106" height="54" rx="6" fill="#f5efe3" />
+            <path d="M116 58 H122 a6 6 0 0 1 6 6 V106 a6 6 0 0 1 -6 6 H116 Z" fill="#e4d7bf" />
+            <rect x="27.5" y="63.5" width="95" height="43" rx="3" fill="none" stroke="#0d1f19" stroke-width="1" opacity=".35" />
+            <g fill="#0d1f19" opacity=".5"><path d="M34 81.5 l2.5 3.5 -2.5 3.5 -2.5 -3.5 z" /><path d="M116 81.5 l2.5 3.5 -2.5 3.5 -2.5 -3.5 z" /></g>
+            <rect x="22" y="58" width="106" height="54" rx="6" fill="none" stroke="#0d1f19" stroke-width="3" />
+          </svg>
+          <p class="jar__count"><b data-jar-count>0</b><span>rejected</span></p>
+          <div class="jar__balls" data-balls></div>
+          <svg class="jar__glass" viewBox="0 0 150 190" aria-hidden="true">
+            <path d="M34 120 v52 c0 6 4 8 8 8 h66 c4 0 8 -2 8 -8 v-52" fill="rgba(140,203,224,.10)" />
+            <path d="M45 42 c -9 4 -14 9 -15.5 15" fill="none" stroke="#f5efe3" stroke-width="3" stroke-linecap="round" opacity=".5" />
+            <path d="M28 120 v44" stroke="#f5efe3" stroke-width="5" stroke-linecap="round" opacity=".45" />
+            <path d="M36 124 v26" stroke="#f5efe3" stroke-width="2" stroke-linecap="round" opacity=".3" />
+            <path d="M125 120 v42 c0 7 -3.5 11 -9 13" fill="none" stroke="#8ccbe0" stroke-width="3" stroke-linecap="round" opacity=".35" />
+            <path d="M38 177 c 22 4.5 52 4.5 74 0" fill="none" stroke="#f5efe3" stroke-width="2" stroke-linecap="round" opacity=".3" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Threads from a receipt's sources down to the projects they come from. -->
+    <svg class="threads" data-threads aria-hidden="true"></svg>
+
+    <nav class="shelf" aria-label="Stops on this site">
+      {shelf.map((t) => (
+        <a class="toy" href={t.href} data-toy={t.id}>
+          <Toy kind={t.id} />
+          <span>{t.name}</span>
+        </a>
+      ))}
+    </nav>
+  </section>
+
+  <!-- ============ Source: me (who she is, before the projects) ============ -->
+  <SourceMe />
+
+  <!-- ============ Station 1: BeagleDocs ============ -->
+  <section class="station" id="beagledocs" aria-labelledby="bd-title" data-station="beagledocs">
+    <div class="mat sticker" data-mat>
+      <div class="mat__head">
+        <span class="emblem" aria-hidden="true"><Toy kind="beagledocs" /></span>        <h2 class="mat__title" id="bd-title">BeagleDocs</h2>
+        <p class="mat__line">Finds every deadline in a student’s documents, with the sentence it came from, and warns when a chain of them can’t be met.<small>Solo · Kiroween 2026 hackathon</small></p>
+      </div>
+      <Brief slug="beagledocs" built={['bd-c1:Output validation', 'bd-c4:Agent with human approval', 'bd-c7:C++20 engine with a Python twin']}
+        tryLine="Three real documents from the demo semester. Clip the professor’s email to the scholarship guide: BeagleDocs links them into one chain, and its planner, ported to run here, shows the chain can’t be met.">
+        <button class="pbtn pbtn--star" type="button" data-link>Clip them for me</button>
+        <button class="pbtn" type="button" data-reset hidden>Put them back</button>
+      </Brief>
+
+      <div class="docs" data-docs>
+        <article class="doc doc--email" data-doc="email" aria-labelledby="doc-email">
+          <svg class="doc__flap" viewBox="0 0 300 46" preserveAspectRatio="none" aria-hidden="true"><path d="M2 2 H298 L150 44 Z" fill="#f3b0bf" stroke="#0d1f19" stroke-width="2.5" stroke-linejoin="round" /></svg>
+          <div class="doc__body">
+            <p class="doc__file" id="doc-email">{docOf.email.file}</p>
+            <p class="doc__meta">{docOf.email.meta?.join(' · ')}</p>
+            <p class="doc__text" data-text set:html={withMarks('email')} />
+          </div>
+        </article>
+        <div class="hint" aria-hidden="true">
+          <span class="hint__label"><span class="drag-only">Drag the email onto the guide</span><span class="no-drag">Clip the email to the guide</span></span>
+          <svg viewBox="0 0 140 60"><path d="M6 46 C 40 6, 96 4, 128 34" stroke="#0d1f19" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round" fill="none" /><path d="M114 22 L130 36 L110 42" stroke="#0d1f19" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        </div>
+        <article class="doc doc--guide" data-doc="guide" aria-labelledby="doc-guide">
+          <svg class="doc__clip" viewBox="0 0 34 70" aria-hidden="true"><path d="M10 60 V14 a7 7 0 0 1 14 0 V54 a11 11 0 0 1 -22 0 V20" fill="none" stroke="#0d1f19" stroke-width="6" stroke-linecap="round" /><path d="M10 60 V14 a7 7 0 0 1 14 0 V54 a11 11 0 0 1 -22 0 V20" fill="none" stroke="#cfd6d3" stroke-width="2.5" stroke-linecap="round" /></svg>
+          <div class="doc__body">
+            <p class="doc__file" id="doc-guide">{docOf.guide.file}</p>
+            <p class="doc__text" data-text set:html={withMarks('guide')} />
+          </div>
+        </article>
+        <article class="doc doc--bill" data-doc="tuition" aria-labelledby="doc-tuition">
+          <div class="doc__body">
+            <p class="doc__file" id="doc-tuition">{docOf.tuition.file}</p>
+            <p class="doc__text" data-text set:html={withMarks('tuition')} />
+          </div>
+        </article>
+      </div>
+
+      <div class="yard">
+        <Beagle class="beagle--mat" />
+        <div class="bubble bubble--mat" data-bubble2 aria-hidden="true"></div>
+        <div class="track" data-track aria-hidden="true"></div>
+      </div>
+      <div class="planout">
+        <p class="verdict" data-verdict aria-live="polite"></p>
+        <ol class="planlist" data-planlist></ol>
+        <p class="planout__src">The blocks are the real planner’s answer, recomputed in your browser by a port of <a class="ulink" href="https://github.com/starstarrr/PaperTrail/blob/main/services/api/papertrail/engine_py/graph.py" rel="noopener">engine_py/graph.py</a>. Durations come from BeagleDocs’ offline rules: CV 5 days, letter 21, submitting 1.</p>
+      </div>
+
+      <div class="mat__foot">
+        <div class="sneak">
+          <h3>Now try to sneak a deadline in.</h3>
+          <p>BeagleDocs stores a deadline only if its quote is in a document. Case, spacing and quote marks don’t matter. A changed amount does, and anything under 12 characters is too short to count.</p>
+          <form class="sneak__form" data-quote-form autocomplete="off">
+            <label class="sr-only" for="quote">A quote from the documents</label>
+            <input id="quote" name="quote" type="text" maxlength="240" placeholder="Type or paste a quote" />
+            <button class="pbtn pbtn--star" type="submit">Store it</button>
+          </form>
+          <div class="chips" role="group" aria-label="Quotes to try, from the BeagleDocs test suite">
+            {quoteTries.map((q) => <button class="chip" type="button" data-quote={q.text}>{q.label}</button>)}
+          </div>
+          <div class="sneak__out" data-quote-out role="status" aria-live="polite"></div>
+        </div>
+        <div class="side">
+          <!-- Personal moment. PLACEHOLDER until Xingran supplies her own words. -->
+          <div class="note">
+            <button class="note__toggle" type="button" aria-expanded="false" aria-controls="note-bd" data-note>
+              <span class="note__from">A note from Xingran</span>
+              <span class="note__q">Why paperwork, and why a beagle?</span>
+            </button>
+            <div class="note__body" id="note-bd" hidden>
+              <span class="flag">placeholder</span>
+              <p>Two to four lines in Xingran’s own words: what made this problem worth a hackathon weekend, or the story behind the beagle.</p>
+            </div>
+          </div>
+          <button class="pbtn pbtn--wide" type="button" aria-expanded="false" aria-controls="bd-case" data-case-toggle><span aria-hidden="true">+</span> <span data-case-label>Open the case</span></button>
+        </div>
+      </div>
+
+      <div class="case" id="bd-case" hidden>
+        <div class="case__text">
+          <h3>{bd.title}</h3>
+          <p>{bd.summary}</p>
+          <p>{bd.problem[0]}</p>
+          <h4>Role</h4>
+          <p>{bd.role}. Design, backend, C++ engine, web app, evals and Azure deployment.</p>
+          <h4>Stack</h4>
+          <ul class="stack">{bd.stack.map((s) => <li>{s}</li>)}</ul>
+          <h4>Decisions that keep a wrong deadline out</h4>
+          <ul class="dots">{bd.claims.slice(0, 4).map((c) => <li>{c.text}</li>)}</ul>
+          <p class="case__limit">Not done yet: the hosted database only offers a superuser login, so in production tenant isolation rests on the API’s membership checks.</p>
+        </div>
+        <div class="case__media">
+          <a class="case__shot" href={bd.links[0].href} rel="noopener" aria-label="Open the BeagleDocs live demo">
+            <Image src={todayShot} alt={bd.imageAlt!} widths={[640, 960, 1280]} sizes="(max-width: 900px) 92vw, 40vw" />
+          </a>
+          <p class="case__cap">The live demo on a different day: the shortfall moves with the date, so the screenshot says 10 days.</p>
+          <div class="case__links">
+            <a class="pbtn pbtn--ink" href={bd.links[0].href} rel="noopener">Try the live demo</a>
+            <a class="ulink" href="https://www.youtube.com/watch?v=dKqIWxdz27U" rel="noopener">Demo video, 2:42</a>
+            <a class="ulink" href={bd.links[1].href} rel="noopener">Source</a>
+            <a class="ulink" href="/work/beagledocs/">Full case study</a>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="section" id="skills" aria-labelledby="skills-title">
-    <div class="wrap">
-      <div class="section__head">
-        <h2 id="skills-title" class="section__title display" data-split="lines">Skills, with sources</h2>
-        <p class="section__lede">Each mark opens the claim and the code that show the skill in that project.</p>
+  <StationPetal />
+  <StationReview />
+  <StationCassandra />
+
+  <!-- ============ Contact ============ -->
+  <section class="end" id="contact" aria-labelledby="contact-title">
+    <!-- A postcard: the message on the left, the address on the right, the site's star as the stamp. -->
+    <div class="hello sticker">
+      <svg class="postage" viewBox="0 0 96 112" aria-hidden="true">
+        <path d="M6 6 h84 v100 h-84 z" fill="#fffaf0" stroke="#0d1f19" stroke-width="3" stroke-dasharray="5 4" stroke-linejoin="round" />
+        <rect x="14" y="14" width="68" height="70" rx="3" fill="#16302a" stroke="#0d1f19" stroke-width="2.5" />
+        <use href="#star" x="28" y="26" width="40" height="40" fill="#ffdd4a" stroke="#0d1f19" stroke-width=".8" />
+        <text x="48" y="99" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#0d1f19">SOURCED</text>
+      </svg>
+      <svg class="postmark" viewBox="0 0 150 80" aria-hidden="true">
+        <circle cx="40" cy="40" r="32" fill="none" stroke="#0d1f19" stroke-width="2.5" />
+        <circle cx="40" cy="40" r="24" fill="none" stroke="#0d1f19" stroke-width="1.5" />
+        <text x="40" y="38" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="800" fill="#0d1f19">UBC</text>
+        <text x="40" y="52" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="#0d1f19">2026</text>
+        <path d="M76 22 q9 -6 18 0 t18 0 t18 0 t18 0 M76 34 q9 -6 18 0 t18 0 t18 0 t18 0 M76 46 q9 -6 18 0 t18 0 t18 0 t18 0 M76 58 q9 -6 18 0 t18 0 t18 0 t18 0" fill="none" stroke="#0d1f19" stroke-width="2" />
+      </svg>
+      <div class="hello__msg">
+        <h2 id="contact-title">Write back</h2>
+        <p>I’m looking for software, backend, full-stack and AI engineering internships. If your team builds things people actually use, I’d love to hear from you.</p>
+        <p class="hello__sign">Xingran</p>
+        <div class="hello__links">
+          <a class="pbtn pbtn--ink" href={`mailto:${site.email}`}>Email me</a>
+          <a class="ulink" href={linkedin.href} rel="me noopener">LinkedIn</a>
+          <a class="ulink" href={github.href} rel="me noopener">GitHub</a>
+        </div>
       </div>
-      <table class="matrix">
-        <caption class="sr-only">Skills by project, each linked to its evidence</caption>
-        <thead>
-          <tr>
-            <th scope="col">Skill</th>
-            {projects.map((p) => <th scope="col"><span class="k">[{p.n}]</span>{p.title}</th>)}
-          </tr>
-        </thead>
-        <tbody>
-          {skills.map((s) => (
-            <tr>
-              <th scope="row">{s.area}<small>{s.detail}</small></th>
-              {projects.map((p) => {
-                const claim = s.cells[p.slug];
-                return claim ? (
-                  <td><a class="chip" href={`/work/${p.slug}/#${claim}`}><span aria-hidden="true">[{p.n}]</span><span class="chip__name">{p.title}</span><span class="sr-only">{s.area} in {p.title}</span></a></td>
-                ) : (
-                  <td class="is-empty"><span class="sr-only">not in {p.title}</span></td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <!-- The address side, filled in the way a postcard back is: one fact per ruled line. -->
+      <address class="hello__to">
+        <span class="hello__k">To</span>
+        <span class="hello__line hello__name">Xingran Ma</span>
+        <a class="hello__line hello__mail" href={`mailto:${site.email}`}>{site.email}</a>
+        <span class="hello__line">Computer Science at UBC</span>
+      </address>
     </div>
   </section>
 
-  <section class="section" id="read" aria-labelledby="read-title">
-    <div class="wrap">
-      <div class="section__head">
-        <h2 id="read-title" class="section__title display" data-split="lines">Read the code</h2>
-        <p class="section__lede">
-          <span class="only-pointer">Six claims from four projects. As you read each one, the file that proves it opens beside it.</span>
-          <span class="only-touch">Six claims from four projects. Tap “Show the code” under any claim to read the file that proves it.</span>
-        </p>
-      </div>
-      <Reader claims={homeClaims} showProject />
-    </div>
-  </section>
-
-  <section class="section" id="about" aria-labelledby="about-title">
-    <div class="wrap about">
-      <h2 id="about-title" class="section__title display" data-split="lines">About</h2>
-      <div class="prose">
-        <p>I study at the University of British Columbia and graduate in December 2028. The work I like most is deciding what a model is allowed to do and what has to be checked before anyone sees its output: a deadline needs its sentence, a code finding needs its line, a reflection needs the owner’s own words.</p>
-        <p>I have built that in Python, Node.js and Java, on PostgreSQL, Azure, AWS and Cloudflare. I’m looking for internships on software, backend, full-stack or AI engineering teams.</p>
-      </div>
-    </div>
-  </section>
-</Base>
+  <script is:inline type="application/json" id="lab-data" set:html={JSON.stringify(labData)} />
+</Play>

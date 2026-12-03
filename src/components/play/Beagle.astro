@@ -1,0 +1,36 @@
+---
+// The BeagleDocs beagle, drawn inline so each copy can move its own eyes, head and tail.
+interface Props { class?: string; label?: string }
+const { class: cls = '', label } = Astro.props;
+---
+<svg
+  class:list={['beagle', cls]}
+  viewBox="0 0 200 222"
+  data-beagle
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+>
+  <g class="beagle__tail">
+    <path d="M148 196 C 176 184, 186 150, 176 120" stroke="#0d1f19" stroke-width="16" stroke-linecap="round" fill="none" />
+    <path d="M148 196 C 176 184, 186 150, 176 120" stroke="#c67b3e" stroke-width="9" stroke-linecap="round" fill="none" />
+    <circle cx="176" cy="118" r="7" fill="#f5efe3" stroke="#0d1f19" stroke-width="3" />
+  </g>
+  <path d="M56 218 C 48 166, 68 132, 100 130 C 132 132, 152 166, 144 218 Z" fill="#c67b3e" stroke="#0d1f19" stroke-width="3.5" />
+  <path d="M84 218 C 80 182, 88 152, 100 150 C 112 152, 120 182, 116 218 Z" fill="#f5efe3" />
+  <rect x="72" y="192" width="24" height="28" rx="11" fill="#f5efe3" stroke="#0d1f19" stroke-width="3.5" />
+  <rect x="104" y="192" width="24" height="28" rx="11" fill="#f5efe3" stroke="#0d1f19" stroke-width="3.5" />
+  <g class="beagle__head">
+    <path d="M100 28 C 142 28, 154 58, 152 84 C 150 112, 134 128, 100 128 C 66 128, 50 112, 48 84 C 46 58, 58 28, 100 28 Z" fill="#c67b3e" stroke="#0d1f19" stroke-width="3.5" />
+    <path d="M100 32 C 94 52, 92 70, 87 86 L 113 86 C 108 70, 106 52, 100 32 Z" fill="#f5efe3" />
+    <ellipse cx="100" cy="103" rx="31" ry="22" fill="#f5efe3" stroke="#0d1f19" stroke-width="3.5" />
+    <g class="beagle__eyes">
+      <circle cx="77" cy="70" r="7.5" fill="#0d1f19" /><circle cx="123" cy="70" r="7.5" fill="#0d1f19" />
+      <circle cx="79.5" cy="67.5" r="2.4" fill="#f5efe3" /><circle cx="125.5" cy="67.5" r="2.4" fill="#f5efe3" />
+    </g>
+    <ellipse class="beagle__nose" cx="100" cy="91" rx="12" ry="8.5" fill="#0d1f19" />
+    <path d="M100 99 V107 M88 109 Q100 117 112 109" stroke="#0d1f19" stroke-width="3.5" fill="none" stroke-linecap="round" />
+    <path class="beagle__ear" d="M54 58 C 30 62, 24 110, 38 130 C 48 144, 66 132, 68 110 L 70 64 Z" fill="#6f3d1c" stroke="#0d1f19" stroke-width="3.5" />
+    <path class="beagle__ear beagle__ear--r" d="M146 58 C 170 62, 176 110, 162 130 C 152 144, 134 132, 132 110 L 130 64 Z" fill="#6f3d1c" stroke="#0d1f19" stroke-width="3.5" />
+  </g>
+</svg>

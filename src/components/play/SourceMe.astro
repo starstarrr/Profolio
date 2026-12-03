@@ -1,0 +1,165 @@
+---
+// "Source: me": Xingran as a person. Her photo and her own words, then small taped snapshots from
+// events and from home. Every snapshot opens large in one lightbox (scripts/play/photos.ts).
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import mePhoto from '../../assets/me.jpg';
+import cmdfBadges from '../../assets/me/cmdf-badges.jpg';
+import plazaStage from '../../assets/me/plaza-stage.jpg';
+import plazaCerts from '../../assets/me/plaza-certificates.jpg';
+import beads1 from '../../assets/me/beads-1.jpg';
+import beads2 from '../../assets/me/beads-2.jpg';
+import guai1 from '../../assets/me/guaiguai-1.jpg';
+import guai2 from '../../assets/me/guaiguai-2.jpg';
+
+type Photo = { src: ImageMetadata; alt: string; pos?: string; r: number };
+type Story = {
+  id: 'hack' | 'award' | 'beads' | 'dog';
+  meta: string;
+  title: string;
+  text: string;
+  link?: { label: string; href: string };
+  photos: Photo[];
+};
+
+const quote = 'I love building apps that are actually useful, and I want everyone to be able to use them. That’s what makes me happiest.';
+
+const stories: Story[] = [
+  {
+    id: 'hack',
+    meta: 'cmd-f 2026 · 24-hour hackathon · March 2026',
+    title: 'Where PetalPal started',
+    text: 'Jinyin and I built PetalPal v2 at cmd-f, nwPlus’s hackathon for underrepresented genders in tech. The PetalPal further down this page grew out of that prototype.',
+    link: { label: 'cmd-f by nwPlus', href: 'https://cmd-f.nwplus.io/' },
+    photos: [
+      { src: cmdfBadges, r: -4, pos: '50% 30%', alt: 'Our cmd-f 2026 hacker badges, Star (that’s me) and Jean (Jinyin), hanging in front of two laptops running PetalPal v2.' },
+    ],
+  },
+  {
+    id: 'award',
+    meta: 'IDEAthon 2026 · Nov 14, 2026',
+    title: 'CAPACity Choice Award',
+    text: 'With Jinyin Cao, Yvette Wu and Anna Wang, I designed The Living Plaza: UBC’s Flagpole Plaza reimagined around people, land, rain and culture. One of 7 awards across 17 proposals.',
+    link: { label: 'Results on ReROW', href: 'https://rerow.ubc.ca/ideathon-2026/' },
+    photos: [
+      { src: plazaStage, r: -5, pos: '50% 78%', alt: 'Receiving the CAPACity Choice Award, with The Living Plaza slide on the screen behind us.' },
+      { src: plazaCerts, r: 4, alt: 'Four CAPACity Choice Award certificates for Yvette Wu, Anna Wang, Xingran Ma and Jinyin Cao, dated November 14, 2026.' },
+    ],
+  },
+  {
+    id: 'beads',
+    meta: 'Off the clock',
+    title: 'Perler beads',
+    text: 'Pixel art, except every pixel is a bead I place by hand and then iron into place.',
+    photos: [
+      { src: beads1, r: 3, pos: '62% 50%', alt: 'Some of my perler-bead pieces, from a grumpy tiger to SpongeBob and Patrick.' },
+      { src: beads2, r: -4, pos: '40% 70%', alt: 'More perler beads: a sleepy monkey, a bunny in a bear suit, a ringed planet and a laughing face.' },
+    ],
+  },
+  {
+    id: 'dog',
+    meta: 'At home',
+    title: 'Guaiguai',
+    text: 'The beagle on this site is made up. My dog Guaiguai is not. The name means “well-behaved.”',
+    photos: [
+      { src: guai1, r: -3, pos: '50% 12%', alt: 'Guaiguai, belly up, in a pink flowered shirt.' },
+      { src: guai2, r: 5, pos: '50% 45%', alt: 'Guaiguai resting a chin on my hand.' },
+    ],
+  },
+];
+
+// One large copy per photo for the lightbox.
+const large = async (src: ImageMetadata) => {
+  const w = Math.min(1400, src.width);
+  const img = await getImage({ src, width: w, format: 'webp', quality: 82 });
+  return { url: img.src, w, h: Math.round((w * src.height) / src.width) };
+};
+const meLarge = await large(mePhoto);
+const lg = await Promise.all(stories.map((s) => Promise.all(s.photos.map((p) => large(p.src)))));
+---
+<section class="life" id="me" aria-labelledby="me-title">
+  <div class="life__side">
+  <div class="life__head">
+    <h2 class="mat__title life__title" id="me-title">Source: me</h2>
+    <p class="life__line">Where I’ve built things, and life away from the keyboard. Open any photo to see it bigger.</p>
+  </div>
+
+  <div class="me">
+    <button class="polaroid" type="button" aria-haspopup="dialog" aria-label="Open photo: Xingran Ma"
+      data-photo data-full={meLarge.url} data-w={meLarge.w} data-h={meLarge.h} data-title="Source: me" data-alt="Xingran Ma">
+      <Image class="polaroid__img polaroid__img--photo" src={mePhoto} alt="" widths={[250, 398]} sizes="222px" />
+      <span class="polaroid__cap">Source: me</span>
+    </button>
+    <figure class="me__back">
+      <blockquote class="me__quote"><p>“{quote}”</p></blockquote>
+      <figcaption class="me__by">Xingran. Claims about her as a person are sourced here, in her own words and photos.</figcaption>
+    </figure>
+  </div>
+  </div>
+
+  {stories.map((s, si) => (
+    <article class={`story story--${s.id}`} aria-labelledby={`story-${s.id}`}>
+      {s.id === 'hack' && (
+        <svg class="story__clip" viewBox="0 0 64 34" aria-hidden="true">
+          <rect x="8" y="16" width="48" height="14" rx="7" fill="#16302a" stroke="#0d1f19" stroke-width="3" />
+          <path d="M22 18 V8 a10 6 0 0 1 20 0 V18" fill="none" stroke="#0d1f19" stroke-width="7" stroke-linecap="round" />
+          <path d="M22 18 V8 a10 6 0 0 1 20 0 V18" fill="none" stroke="#c9ccc4" stroke-width="3.5" stroke-linecap="round" />
+        </svg>
+      )}
+      {s.id === 'award' && (
+        <svg class="story__rosette" viewBox="0 0 90 120" aria-hidden="true">
+          <path d="M30 58 L16 112 L30 102 L40 116 L48 62 Z" fill="#d8432c" stroke="#0d1f19" stroke-width="3" stroke-linejoin="round" />
+          <path d="M60 58 L74 112 L60 102 L50 116 L42 62 Z" fill="#f08b6f" stroke="#0d1f19" stroke-width="3" stroke-linejoin="round" />
+          <path d="M45 4 l7 7 9-3 2 10 10 2 -3 9 7 7 -7 7 3 9 -10 2 -2 10 -9 -3 -7 7 -7 -7 -9 3 -2 -10 -10 -2 3 -9 -7 -7 7 -7 -3 -9 10 -2 2 -10 9 3 Z" fill="#f3b0bf" stroke="#0d1f19" stroke-width="3" stroke-linejoin="round" />
+          <circle cx="45" cy="41" r="17" fill="#fffaf0" stroke="#0d1f19" stroke-width="3" />
+          <use href="#star" x="33" y="29" width="24" height="24" fill="#ffdd4a" stroke="#0d1f19" stroke-width="1" />
+        </svg>
+      )}
+      {s.id === 'dog' && (
+        <svg class="story__ring" viewBox="0 0 60 60" aria-hidden="true">
+          <circle cx="30" cy="30" r="21" fill="none" stroke="#0d1f19" stroke-width="8" />
+          <circle cx="30" cy="30" r="21" fill="none" stroke="#c9ccc4" stroke-width="4" />
+        </svg>
+      )}
+      <p class="story__meta">{s.meta}</p>
+      <h3 class="story__title" id={`story-${s.id}`}>{s.title}</h3>
+      <p class="story__text">{s.text}</p>
+      <div class="story__foot">
+        <ul class="snaps" role="list">
+          {s.photos.map((p, pi) => (
+            <li>
+              <button class="snap" type="button" aria-haspopup="dialog" aria-label={`Open photo: ${p.alt}`} style={`--r:${p.r}deg`}
+                data-photo data-full={lg[si][pi].url} data-w={lg[si][pi].w} data-h={lg[si][pi].h} data-title={s.title} data-alt={p.alt}>
+                <Image src={p.src} alt="" widths={[160, 320]} sizes="150px" style={p.pos ? `object-position:${p.pos}` : undefined} />
+              </button>
+            </li>
+          ))}
+        </ul>
+        {s.link && <a class="ulink story__link" href={s.link.href} rel="noopener">{s.link.label}</a>}
+      </div>
+      {s.id === 'hack' && <span class="story__band" aria-hidden="true">Hacker</span>}
+    </article>
+  ))}
+
+  <dialog class="lb" data-lb aria-labelledby="lb-title">
+    <figure class="lb__fig">
+      <div class="lb__frame"><img class="lb__img" src={meLarge.url} width={meLarge.w} height={meLarge.h} alt="Xingran Ma" data-lb-img /></div>
+      <figcaption class="lb__cap">
+        <span class="lb__title" id="lb-title" data-lb-title>Source: me</span>
+        <span class="lb__alt" data-lb-alt aria-hidden="true">Xingran Ma</span>
+      </figcaption>
+    </figure>
+    <div class="lb__bar">
+      <button class="lb__btn" type="button" data-lb-prev aria-label="Previous photo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" /></svg>
+      </button>
+      <span class="lb__count" data-lb-count aria-live="polite">1 / 8</span>
+      <button class="lb__btn" type="button" data-lb-next aria-label="Next photo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L16 12 L9 19" /></svg>
+      </button>
+    </div>
+    <button class="lb__btn lb__close" type="button" data-lb-close aria-label="Close photo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 L18 18 M18 6 L6 18" /></svg>
+    </button>
+  </dialog>
+</section>
